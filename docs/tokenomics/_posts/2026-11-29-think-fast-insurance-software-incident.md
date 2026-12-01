@@ -43,7 +43,7 @@ Each lane permits five first worker visits and at most two repair visits. Eight 
 
 The important wiring is in `NativeDomainExecution._visit`, in the [public shared execution snapshot](https://github.com/hoopdad/hoopdad.github.io/blob/159676554b6a1a7a14a4b6803db760b6a78632fd/docs/assets/2026/tokenomics/think-fast-tests/src/think_fast_tests/agent_workflows/execution.py#L389-L415). The incident definition supplies the role prerequisites, the selected scenario supplies the frozen evidence, and the state tracks accepted visits.
 
-Here is a verbatim body excerpt, dedented for readability. It depends on the surrounding runtime and is not a standalone runnable example:
+Here's a code snippet to show you.
 
 ```python
 visit_id, dependencies = state.start_visit(role)
@@ -79,7 +79,7 @@ Take `l1-timeout`. The supplied synthetic symptom is a ten-second timeout agains
 
 The useful packet should explain the mismatch, propose one bounded read-only verification test and preserve the approval and stop conditions. A proposal to expose a public endpoint would change the security boundary without answering the timing question.
 
-Can the workflow finish while the operator still has work to do? Yes. Completion here means the packet adequately addresses the requested diagnosis and includes a verification proposal. The operator still needs to approve and perform the test before considering a production change. The required test proposal is part of a complete handoff.
+Can the workflow finish while the operator still has work to do, and still be valuable? Yes. Completion here means the packet adequately addresses the requested diagnosis and includes a verification proposal. The operator still needs to approve and perform the test before considering a production change. The expert - the person - needs to agree with it.
 
 ### A schema-mismatch handoff in the application
 

@@ -15,7 +15,7 @@ The most useful output connects the requirement, expected result and missing evi
 
 ## What the reviewer actually needs
 
-A change in configurable insurance software can be small enough to describe in a sentence while its supporting evidence is spread across several places. The difficult part of review is often working out whether those places describe the same change.
+A change in configurable insurance software can be small enough to describe in a sentence while its supporting evidence is spread across several systems. The difficult part of review is often working out whether those systems are ready for the same change.
 
 Which version of the procedure and corresponding schema applies? Once that is settled, the reviewer still needs validatoon. We can get some help by checking the schema but that's not the whole picture.
 
@@ -23,18 +23,18 @@ A review packet brings those questions together by linking requirements to expec
 
 The source design contains five variants: a referral threshold, an effective-date boundary, a required field, calculation order and an approval prerequisite. Each is combined with five evidence conditions, ranging from complete supplied information to conflicting or stale evidence. Together they provide synthetic exercises for exploring how the workflow handles uncertainty.
 
-## A small example with a real failure to catch
+## A small example with a representative failure
 
-Take the supplied `l1-discount` scenario. The base is 100 synthetic units. The approved order is a 10-unit reduction followed by multiplication by 0.8.
+Take the supplied `l1-discount` scenario. The base is 100 synthetic units. What is the unit of measurement? Maybe it's dollars or maybe it's pizzas. Come on, it's just to make a point.  The approved order is a 10-unit reduction followed by multiplication by 0.8. 10 pizzas.
 
 | Proposed test | Expected result | What it checks |
 |---|---|---|
 | Apply the supplied order | `(100 - 10) × 0.8 = 72` | The expected behavior follows the stated requirement. |
 | Reverse the operations | `100 × 0.8 - 10 = 70` | A negative test can expose an order-of-operations defect. |
 
-These illustrative units let us explore the operation order without using an actual premium. The registered `rule-order-calculate` tool computes both values from immutable fixture inputs using decimal arithmetic. Keeping that calculation in registered code gives the agent a dependable expected result without asking it to estimate an answer or generate an expression for a tool to execute.
+The registered `rule-order-calculate` tool computes both values from immutable fixture inputs using decimal arithmetic. Keeping that calculation in registered code gives the agent a dependable expected result without asking it to estimate an answer or generate an expression for a tool to execute.
 
-Does obtaining the correct fixture result mean the product test passed? No, because the fixture calculation verifies only the arithmetic used to design the test. Showing that an insurance system returns 72 requires executing the proposed case against the actual implementation and retaining its result.
+Does obtaining the correct result mean the product test passed? No, because the fixture calculation verifies only the arithmetic used to design the test. Showing that an insurance system returns 72 requires executing the proposed case against the actual implementation and retaining its result.
 
 ![Actual Think Fast product-testing selection showing the l1-discount synthetic rule-order preset and request](/assets/2026/tokenomics/think-fast-insurance-product-testing/04-product-request.png)
 
@@ -64,7 +64,7 @@ Both routing approaches use the same required work and application-owned gates. 
 
 Suppose configuration review produces a result and regression design uses it. A correction then requires configuration review to run again. The role has completed twice, but regression design still refers to the first result. Recording only "configuration review completed" leaves the final reviewer with a reassuring label attached to the wrong version.
 
-The shared runtime records dependency visit identities. The following is a verbatim function-body excerpt from `WorkflowService._visit` in the [already-public execution snapshot](/assets/2026/tokenomics/think-fast-tests/src/think_fast_tests/agent_workflows/execution.py). It is not a standalone runnable example; the definition, guarded state, evidence recorder, tool sessions and accounted client already exist.
+The shared runtime records dependency visit identities. The following is an excerpt from `WorkflowService._visit` in the [already-public execution snapshot](/assets/2026/tokenomics/think-fast-tests/src/think_fast_tests/agent_workflows/execution.py) which I think shows the logic.
 
 ```python
 visit_id, dependencies = state.start_visit(role)
@@ -101,11 +101,9 @@ The conflicting-evidence variant raises another useful case: an unapproved confi
 
 This gives advisory completion a practical meaning. A complete packet can explain exactly why release evidence remains incomplete, allowing a person to decide what to obtain next. "The requested review is complete" and "the release is approved" describe different outcomes.
 
-<!-- SCREENSHOT 05-product-review.png: Matching insurance-product-testing comparison and final release-review packet. Status: blocked at the November 24 checkpoint. One authorized l1-discount comparison used GPT-5.6 Sol versus Decision-1 routing with GPT-5.6 Sol workers. Both lanes finished with business terminal error and no final response; no successful packet was available to capture. Preserve this failed attempt, do not replay it or substitute another workflow, and keep fresh illustration separate from the historical benchmark. See the article evidence record. -->
-
 ## What the routing experiment measured
 
-The [saved October report](/assets/2026/tokenomics/think-fast-tests/assets/runs/analysis-h2-r6-wus3-20261029-v2/index.html) compares GPT routing with Decision-1 routing while retaining GPT business workers. It is the same router question introduced in the [claims article](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html), applied to this test-design workflow.
+The [saved report](/assets/2026/tokenomics/think-fast-tests/assets/runs/analysis-h2-r6-wus3-20261029-v2/index.html) compares GPT routing with Decision-1 routing while retaining GPT business workers. It is the same router question introduced in the [claims article](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html), applied to this test-design workflow.
 
 There are 25 selected product-testing prompt pairs. The primary comparison below uses the **17 pairs with matched recorded settings and native-completed results**. Eight mixed-version pairs remain in the report and are excluded from this primary cohort because their settings limit comparability. Each prompt and routing arm contributes one selected execution, which gives us a paired observation without establishing repeated-trial reliability.
 
@@ -128,7 +126,7 @@ The inference prices use historical operator assumptions per million tokens: GPT
 
 ### Five prompts were cheaper but slower
 
-Decision-1 routing had lower recorded workflow cost in all 17 primary pairs and lower elapsed time in 12. The other five were slower, which is worth examining before choosing a router for work where waiting time matters.
+Decision-1 routing had lower recorded workflow cost in all 17 primary pairs and lower elapsed time in 12. The other five were slower, which is worth examining before choosing a router for work where waiting time matters. And, as in the previous post, it begs the question of "can we tune it or is it a wrong principle." Worth testing for yourself, but it seems like the principle would hold.
 
 ![Per-prompt percentage changes in workflow cost and wall time for all 17 matched product-testing pairs, showing five slower Decision-1 results](/assets/2026/tokenomics/think-fast-insurance-product-testing/03-paired-tradeoffs.svg)
 
@@ -140,7 +138,7 @@ Including all 25 selected pairs gives a similar aggregate direction: 21.20% lowe
 
 ## What the judges accepted
 
-The saved evaluators judged the generated advisory answers. Their acceptance tells us how those answers fared against the evaluator's criteria; it provides no execution evidence from the insurance application.
+The evals judged the generated advisory answers. Their acceptance tells us how those answers fared against the evaluator's criteria, which assumes I knew what I was doing when I wrote the eval's rubric.
 
 Within the 17-pair primary cohort, the GPT evaluator accepted 16 of 17 GPT-routed answers and all 17 Decision-routed answers. The Decision-1 evaluator accepted all 34 answers. Both answers were accepted by both evaluators in 16 of the 17 prompt pairs.
 
@@ -150,10 +148,10 @@ These screening signals leave independent correctness and equivalent answer qual
 
 ## Where this could help
 
-A bounded change with supplied requirements and a reviewer who needs a traceable test proposal is a sensible starting point. Keep exact arithmetic in registered code, then give the agent the job of connecting the requirement, expected result, proposed negative test and evidence gap. The visit identities become useful as soon as a correction requires that proposal to be rebuilt.
+A change with supplied requirements and a reviewer who needs a traceable test proposal is a sensible starting point, with all things equal. Keep exact arithmetic in code, then give the agent the job of connecting the requirement, expected result, proposed negative test and evidence gap. The visit identities become useful as soon as a correction requires that proposal to be rebuilt.
 
 Then measure what happens after the packet reaches a person. How much reconstruction time does it remove, and how much correction does the generated pack need? Check whether reviewers catch the intended defect as well. Those observations would connect routing economics to useful review work; the retained experiment leaves them open.
 
 ## What's Next
 
-The next useful step is to execute the proposed regression cases against a controlled implementation and retain the results alongside the packet. That would let us examine whether the test design catches the intended defect. The matching completed application screenshot is also still missing after the failed illustrative comparison. Until those gaps are resolved, this draft shows the handoff mechanism and historical routing economics while leaving product-test effectiveness open.
+The next step is to execute the proposed regression cases against a controlled implementation and retain the results alongside the packet. That would let us examine whether the test design catches the intended defect. The matching completed application screenshot is also still missing after the failed illustrative comparison. Until those gaps are resolved, this draft shows the handoff mechanism and historical routing economics while leaving product-test effectiveness open.

@@ -5,11 +5,11 @@ topic: tokenomics
 description: "GPT and Decision-1 agreed on 80% of 450 saved answers. This experiment compares evaluation cost, timing and repeatability, with correctness still an open question."
 ---
 
-GPT and Microsoft Decision-1 agreed on **360, or 80%**, of the same 450 saved answers. My experiment asked whether a decision model could evaluate results cheaper and faster while keeping the same quality of judgment. The cost comparison and a separate repeat study give us reasons to try Decision-1 for evals, although agreement alone leaves the question of correctness open. We'll walk through the setup, code and measured results to see where it could help a testing process.
+Evals using GPT and Microsoft Decision-1 agreed on **360, or 80%**, of the same 450 saved answers. My experiment asked whether a decision model could evaluate results cheaper and faster while keeping the same quality of judgment. The cost comparison and a separate repeat study give us reasons to try Decision-1 for evals, although agreement alone leaves the question of correctness open. We'll walk through the setup, code and measured results to see where it could help a testing process.
 
 This is Part 4 of Maximizing AI in Insurance Workflows, following [claims evidence](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html), [underwriting intake](/tokenomics/2026/11/16/think-fast-insurance-underwriting-intake.html) and [policy servicing](/tokenomics/2026/11/17/stop-paying-an-llm-to-route-every-request.html). Those articles compared models deciding which specialist runs next. Here, the models evaluate an existing work product.
 
-I didn't have time to personally review all 450 results, so consistency was a practical thing to investigate. Whether it is good enough needs my eyes to do a complete quality check. So before trusting a cheaper LLM as a judge, we need to understand what its vote means and what would still need a human check.
+I didn't have time to personally review all 450 results, so consistency was a practical thing to investigate. I'm a busy guy, but I think this is a good proxy: if both agree, generally speaking, it's probably good enough. And, reality is that whether it is good enough needs my eyes to do a complete quality check. So before trusting a cheaper LLM as a judge, we need to understand what its vote means and what would still need a human check. Do the 20% mean the cheaper one was wrong? I actually doubt it. I think it was how I wrote the rubrics. Communication is the skill here.
 
 ## What is the evaluation supposed to help us decide?
 
@@ -21,7 +21,7 @@ For example, a good underwriting response might request a missing document rathe
 
 Each answer gets two votes, one from GPT and one from Decision-1. If one passes it and the other fails it, they disagree about the *same answer*. Keeping that answer fixed separates the judging comparison from differences between the workflows that produced the answers.
 
-The October r6 experiment collected 450 answers from 225 paired workflow comparisons across nine use cases. Running both judges on each answer produced **900 logical evaluations**.
+One experiment, r6 not 626 (Stitch fans anyone?), collected 450 answers from 225 paired workflow comparisons across nine use cases. Running both judges on each answer produced **900 logical evaluations**.
 
 ![Design diagram showing a frozen task, criteria, evidence and candidate answer supplied separately to GPT and Decision-1, with binary validation before human review.](/assets/2026/tokenomics/think-fast-evaluator-methodology/01-evaluation-pipeline.svg)
 
@@ -31,7 +31,7 @@ The shared packet contains the task, selected scenario criteria, supplied eviden
 
 Deployment correctness and whether every workflow step ran still need their own execution checks. The evaluator's job is narrower: decide whether the completed answer meets the request.
 
-## The shared question needs two different clients
+## The shared question between two different clients
 
 The instructions define what a pass means. In the [published evaluator source](/assets/2026/tokenomics/think-fast-tests/src/think_fast_tests/agent_workflows/scenario_evaluation.py), `CLARITY_INSTRUCTIONS` includes this direction:
 
