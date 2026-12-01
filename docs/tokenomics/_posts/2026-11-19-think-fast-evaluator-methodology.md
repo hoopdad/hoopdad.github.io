@@ -1,44 +1,35 @@
 ---
 layout: post
-title: "When Two AI Judges Agree, What Have We Actually Measured?"
+title: "Maximizing AI in Insurance Workflows - Part 4 - Can Decision-1 Judge AI Answers for Less?"
 topic: tokenomics
-description: "GPT and Decision-1 judged the same 450 saved answers. Their costs, timing and repeated disagreements show what consensus can screen, and what it alone cannot prove."
+description: "GPT and Decision-1 agreed on 80% of 450 saved answers. This experiment compares evaluation cost, timing and repeatability, with correctness still an open question."
 ---
 
-My experiment was to find out if a decision model can evaluate results
-cheaper and faster with the same quality of results. I used a GPT model and
-Microsoft Decision-1 to judge the same 450 answers. They agreed on **360, or 80%**.
-Decision-1's estimated evaluation inference cost was much lower on the fully
-priced comparison, and a separate repeat study found it more consistent.
+GPT and Microsoft Decision-1 agreed on **360, or 80%**, of the same 450 saved answers. My experiment asked whether a decision model could evaluate results cheaper and faster while keeping the same quality of judgment. The cost comparison and a separate repeat study give us reasons to try Decision-1 for evals, although agreement alone leaves the question of correctness open. We'll walk through the setup, code and measured results to see where it could help a testing process.
 
-That makes it useful to look at what the judges agreed about, where they
-differed, and what it cost to get those judgments. Agreement alone does not
-tell us which judge was right, but, lacking the time to personally review
-450 results, consistency may be a good enough answer depending on the situation.
+This is Part 4 of Maximizing AI in Insurance Workflows, following [claims evidence](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html), [underwriting intake](/tokenomics/2026/11/16/think-fast-insurance-underwriting-intake.html) and [policy servicing](/tokenomics/2026/11/17/stop-paying-an-llm-to-route-every-request.html). Those articles compared models deciding which specialist runs next. Here, the models evaluate an existing work product.
 
-This is the fourth article in the Think Fast sequence, following [claims evidence](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html), [underwriting intake](/tokenomics/2026/11/16/think-fast-insurance-underwriting-intake.html) and [policy servicing](/tokenomics/2026/11/17/stop-paying-an-llm-to-route-every-request.html). Here, the models have a different job: evaluating an existing work product rather than deciding which specialist runs next.
+I didn't have time to personally review all 450 results, so consistency was a practical thing to investigate. Whether it is good enough needs my eyes to do a complete quality check. So before trusting a cheaper LLM as a judge, we need to understand what its vote means and what would still need a human check.
 
 ## What is the evaluation supposed to help us decide?
 
-Can a fixed-choice decision model replace a generative model for evals?
+Can a fixed-choice decision model replace a generative model for evals? Each evaluator reads a completed answer with its task, evidence and criteria, then decides whether the answer is acceptable. That gives us a way to check work whose quality needs more than an exact-text comparison.
 
-The earlier articles compared models as routers. Here, they are the evaluators: each reads a completed answer with its task, evidence and criteria, then decides whether the answer is acceptable. This is useful when the output needs more than an exact-text comparison.
-
-For example, a good underwriting response might request a missing document rather than declare the submission complete. The eval needs to recognize whether that response meets the selected task. Comparing the judges' votes shows where they make the same distinction and where a closer look is needed.
+For example, a good underwriting response might request a missing document rather than declare the submission complete. Whether that is useful depends on what the selected task asked for. Comparing the judges' votes shows where they make the same distinction and gives us specific answers to inspect when they disagree.
 
 ## One answer, two judgments
 
-Each answer gets two votes, one from GPT and one from Decision-1. If one passes it and the other fails it, that is a disagreement about the *same answer*, not a difference between the two workflows' outputs.
+Each answer gets two votes, one from GPT and one from Decision-1. If one passes it and the other fails it, they disagree about the *same answer*. Keeping that answer fixed separates the judging comparison from differences between the workflows that produced the answers.
 
 The October r6 experiment collected 450 answers from 225 paired workflow comparisons across nine use cases. Running both judges on each answer produced **900 logical evaluations**.
 
 ![Design diagram showing a frozen task, criteria, evidence and candidate answer supplied separately to GPT and Decision-1, with binary validation before human review.](/assets/2026/tokenomics/think-fast-evaluator-methodology/01-evaluation-pipeline.svg)
 
-*Source-derived evaluation design, not an execution trace. Both judges receive the same packet in separate states, without router identity or previous votes. Different provider protocols carry that shared content.*
+*This diagram shows the source-derived evaluation design; it does not trace an execution. Both judges receive the same packet in separate states, without router identity or previous votes. Different provider protocols carry that shared content.*
 
-Both judges receive the task, selected scenario criteria, supplied evidence and exact candidate answer. Neither sees which router produced it or the other judge's vote. The instructions used here are versioned as `scenario-acceptability-v2`.
+The shared packet contains the task, selected scenario criteria, supplied evidence and exact candidate answer. Neither judge sees which router produced it or the other judge's vote. The instructions used here are versioned as `scenario-acceptability-v2`, so the meaning of a pass stays tied to a particular instruction set.
 
-The judge evaluates the answer, not whether the application was deployed correctly or every workflow step ran. Those execution checks are separate from deciding whether the answer meets the request.
+Deployment correctness and whether every workflow step ran still need their own execution checks. The evaluator's job is narrower: decide whether the completed answer meets the request.
 
 ## The shared question needs two different clients
 
@@ -50,11 +41,11 @@ It also limits which requirements the judge should apply:
 
 > Apply ONLY the selected variant and level. Broader SOP descriptions and other variant examples do not add requirements to this request.
 
-These are verbatim excerpts, not the entire instruction set. They help distinguish an appropriate missing-information request from an answer that simply leaves out a required calculation. The task, scenario criteria, evidence and answer arrive separately in the packet; neither model is being asked for a general impression of the writing.
+These verbatim excerpts cover only part of the instruction set. They help distinguish an appropriate missing-information request from an answer that simply leaves out a required calculation. Because the task, scenario criteria, evidence and answer arrive separately in the packet, the model has something more specific to work with than a general impression of the writing.
 
-`compile_native` sends those instructions and the packet through each provider's API. Before the excerpt below, it validates the packet and model configuration and selects the versioned instructions.
+The function `compile_native` sends those instructions and the packet through each provider's API. It first validates the packet and model configuration and selects the versioned instructions. The excerpt below starts after those prerequisites.
 
-This is a verbatim excerpt with indentation removed, not a standalone client:
+This verbatim excerpt has its surrounding indentation removed. It shows the request construction and needs the rest of the source to work as a client:
 
 ```python
 if model.deployment == "decision-1":
@@ -79,11 +70,11 @@ else:
     url = GPT_URL
 ```
 
-Decision-1 scores the named choices through its `state` and `questions` contract. GPT receives system and user messages and a strict JSON schema. The same serialized `packet` appears in both; that is the content comparison we want to preserve.
+Notice where the same serialized `packet` goes. Decision-1 scores the named choices through its `state` and `questions` contract, while GPT receives system and user messages and a strict JSON schema. The clients speak different protocols, but the content being judged stays the same.
 
-This is not a claim that the APIs or generation settings are identical. The retained model identities name GPT `gpt-5.6-sol`, expected version `2026-07-09`, and Microsoft-Decision-1, expected version `1`. Those are recorded expected versions, not a fresh verification of today's deployments.
+The APIs and generation settings also differ. The retained model identities name GPT `gpt-5.6-sol`, expected version `2026-07-09`, and Microsoft-Decision-1, expected version `1`. These records tell us the versions the study expected; they do not freshly verify today's deployments.
 
-The configuration records `max_output_tokens` settings of 8192 for GPT and 2048 for Decision-1. Notice that Decision's fixed-choice body does not send GPT's `max_completion_tokens` parameter. That recorded setting is not a claim about Decision-1's input context window. Neither judge is asked to generate a long rationale, although the recorded token accounting still differs.
+The configuration records `max_output_tokens` settings of 8192 for GPT and 2048 for Decision-1. Decision's fixed-choice body does not send GPT's `max_completion_tokens` parameter, and its recorded setting tells us nothing about Decision-1's input context window. Neither judge is asked to generate a long rationale, although the recorded token accounting still differs.
 
 After provider parsing and binary validation, `binary_result` preserves the returned choice:
 
@@ -96,76 +87,80 @@ return {
 }
 ```
 
-`probabilities` has already been read from the validated result. A reported tie remains diagnostic; the mapping does not replace the provider's actual choice with a preferred vote. Confidence, when returned, is retained but is not an acceptance threshold in this binary experiment.
+By this point, `probabilities` has already been read from the validated result. The mapping keeps the provider's actual choice even when a tie is reported; that tie remains available as a diagnostic. Confidence is retained when returned, without becoming an acceptance threshold in this binary experiment.
 
-The last line is important. No rationale was returned. A later analyst can inspect an answer and suggest why the models might disagree, but that is not recovered model reasoning.
+The last line explains an important limit: no rationale was returned. An analyst can inspect an answer and suggest why the models might disagree, but the vote does not give us access to that reasoning. The brevity is convenient until you want to know why.
 
-Transport failures, incomplete responses and invalid binary output remain technical statuses, not rejections. An existing evaluation identity is lookup-only: an unresolved result is not permission to send it again. The historical collection includes separately approved recovery; this article does not turn that into a general retry recipe.
+Transport failures, incomplete responses and invalid binary output remain technical statuses, separate from a rejection of the answer. An existing evaluation identity is lookup-only. If its result is unresolved, we can look it up, but that does not authorize sending it again. Recovery in the historical collection was separately approved and should not be copied as a general retry recipe.
 
 ## What did judging cost?
 
-Evaluation is additional work after answer generation. Its cost should not be hidden inside a router-savings percentage.
+Once the application has produced an answer, judging it adds another cost. Keep that separate from any router-savings percentage so you can see what the checking step actually costs.
 
-For **378 answers with complete cost records for both judges**, the summed estimated inference cost was **$10.48 for GPT and $0.11 for Decision-1**. The unrounded ratio of sums gives a **98.93% lower recorded cost** for Decision-1 on that subset. The other 72 pairs remain incompletely priced; they are excluded from both sides, not charged at zero.
+For **378 answers with complete cost records for both judges**, the summed estimated inference cost was **$10.48 for GPT and $0.11 for Decision-1**. Using the unrounded ratio of sums gives a **98.93% lower recorded cost** for Decision-1 on that subset. The other 72 pairs remain incompletely priced, so both sides exclude them. Their missing costs remain unknown.
 
 ![Separate comparisons show GPT evaluation cost of 10.48 dollars versus Decision-1 at 0.11 dollars on 378 fully priced pairs, and mean recorded elapsed of 46.26 versus 22.69 seconds on 450 timed pairs.](/assets/2026/tokenomics/think-fast-evaluator-methodology/02-evaluator-cost-and-time.svg)
 
-*Rendering of saved October r6 evidence, not a new experiment. Cost and timing have different coverage. Elapsed sums physical attempts, including controller admission and rate pacing; it is neither pure inference latency nor concurrent experiment duration.*
+*The figure renders saved October r6 evidence. No new experiment was run for it. Cost and timing have different coverage. Elapsed sums physical attempts, including controller admission and rate pacing; pure inference latency and concurrent experiment duration are outside what it measures.*
 
-The rates are fixed study assumptions per million tokens: GPT input $4.00, cached input $0.40 and output $20.00; Decision input and cached input $0.042, with output priced at $0. These are not invoices or current vendor quotes. Hosting, networking and human checking are outside the comparison.
+The rates are fixed study assumptions per million tokens: GPT input $4.00, cached input $0.40 and output $20.00; Decision input and cached input $0.042, with output priced at $0. You would need invoices or current vendor quotes for an actual purchasing decision. Hosting, networking and human checking are outside this comparison.
 
-The complete attempt ledger tells a less tidy, but more useful, story:
+The attempt ledger adds the spending and failures that a paired-cost chart leaves out:
 
 | Evaluator | Completed judgments | Physical attempts | Failed attempts | Known cost subtotal | Unknown-cost attempts |
 |---|---:|---:|---:|---:|---:|
 | GPT | 450 | 519 | 69 | $12.60 | 69 |
 | Decision-1 | 450 | 459 | 9 | $0.14 | 9 |
 
-These known subtotals include recorded spending outside the paired-cost subset. They are lower bounds, not complete experiment totals. Two specifically approved timeout replacements remain linked to their original ambiguous attempts; possible duplicate provider execution and original unknown costs were not resolved merely by collecting a final vote.
+The known subtotals include recorded spending outside the paired-cost subset, making them lower bounds on the experiment's total cost. Two specifically approved timeout replacements remain linked to their original ambiguous attempts. Collecting a final vote left possible duplicate provider execution and the original unknown costs unresolved.
 
-All 450 pairs have recorded evaluation timing. Mean elapsed was **46.26 seconds for GPT and 22.69 seconds for Decision-1**. Much of that was admission wait: the recorded totals include about 16,234.84 seconds for GPT and 9,276.92 seconds for Decision-1. Removing that recorded wait would still leave transport and other overhead, so it would not give us pure model latency.
+Timing covers all 450 pairs. Mean elapsed was **46.26 seconds for GPT and 22.69 seconds for Decision-1**. A substantial part was admission wait: the recorded totals include about 16,234.84 seconds for GPT and 9,276.92 seconds for Decision-1. Subtracting that wait would still leave transport and other overhead, so we cannot use the remainder as pure model latency.
 
-The original evaluation interleaved models; later repeat passes used parallel per-model controllers. Adding call durations does not tell us how long a person waited for the whole experiment. These measurements describe this collection, not a controlled production speedup.
+The original evaluation interleaved models; later repeat passes used parallel per-model controllers. Adding their call durations therefore cannot tell us how long a person waited for the whole experiment. The measurements describe this collection's elapsed time; a controlled production speedup would need a different comparison.
 
-## What can we understand from 80% of judgments being in agreement?
+## What does 80% agreement tell us?
 
 Of the 450 answers, both judges accepted 353 and both rejected seven. The remaining 90 split in two directions: GPT rejected 63 that Decision-1 accepted, and accepted 27 that Decision-1 rejected.
 
 ![The original same-answer vote matrix shows 353 shared acceptances, seven shared rejections, 27 GPT-only acceptances and 63 Decision-1-only acceptances.](/assets/2026/tokenomics/think-fast-evaluator-methodology/03-original-judge-agreement.svg)
 
-*All 450 original same-answer pairs. The diagonal is 360 agreements, not 360 acceptable answers and certainly not 360 independently verified correct answers.*
+*All 450 original same-answer pairs. The diagonal counts 360 agreements, including shared rejections. It gives neither a count of 360 acceptable answers nor independent verification that 360 answers are correct.*
 
-The aggregate also hides substantial variation. Underwriting has 49 agreements out of 50 answers; claims has 19 out of 50. That difference makes a single all-case agreement percentage a poor substitute for looking at the work being judged.
+How useful is that overall percentage for a particular use case? Underwriting has 49 agreements out of 50 answers; claims has 19 out of 50. With that much variation, you need to look at the work being judged before deciding what the aggregate means for your tests.
 
-For a concrete record, take the Decision-routed servicing answer for `l3-endorsement`, answer ID beginning `10c1f899fe37`. GPT-5.6 Sol returned Do not accept; Decision-1 returned Accept. In the [retained report's original votes table](/assets/2026/tokenomics/think-fast-tests/assets/runs/analysis-h2-r6-wus3-20261029-v2/evaluation.html#inspect), find that answer ID and read across the two judge columns. The routing arm identifies how the answer was produced, not which judge cast either vote. The paired CSV preserves the same record.
+For a concrete record, take the Decision-routed servicing answer for `l3-endorsement`, answer ID beginning `10c1f899fe37`. GPT-5.6 Sol returned Do not accept; Decision-1 returned Accept. In the [retained report's original votes table](/assets/2026/tokenomics/think-fast-tests/assets/runs/analysis-h2-r6-wus3-20261029-v2/evaluation.html#inspect), find that answer ID and read across the two judge columns. The routing arm tells you how the answer was produced. Each judge column then gives its evaluator's vote, and the paired CSV preserves the same record.
 
-That row gives us an item to inspect. It does not tell us which criterion caused the disagreement, or which judge was correct. Neither original binary vote supplies an explanation.
+We now have an item to inspect, but neither original binary vote explains itself. The row alone cannot identify the criterion that caused the disagreement or tell us which judge was correct.
 
-Agreement can still be useful for screening. Shared rejection identifies work that both models flag. Disagreement identifies work needing a closer look. Shared acceptance may help prioritize a review queue, but skipping human review on that basis would require evidence about false accepts that this study does not supply.
+That still gives us a useful screening process. We can look at work both models flagged and at answers where they disagree. Shared acceptance may also help prioritize a review queue. To use it as a reason to skip human review, though, we would need evidence about false accepts that this study does not supply.
 
-Two different models also need not have independent errors. They receive the same supplied evidence and criteria. If those omit an important obligation, both can consistently miss it.
+The judges also share the supplied evidence and criteria, so their errors may be related. If the packet omits an important obligation, both models can consistently miss it.
 
 ## Would more votes settle it?
 
-A separate retained study revisited all **90 original disagreements**. Each evaluator ultimately had three votes on the same saved answer and packet, using fresh evaluation states. The original answers and votes remained unchanged.
+A separate retained study revisited all **90 original disagreements** to see how repeatable the judgments were. Each evaluator ultimately had three votes on the same saved answer and packet, using fresh evaluation states. The original answers and votes remained unchanged.
 
-Decision-1 was unanimous across its three votes on **87 of 90 answers**. GPT was unanimous on **54 of 90**. That is a clear consistency difference on this selected subset.
+Decision-1 was unanimous across its three votes on **87 of 90 answers**. GPT was unanimous on **54 of 90**. On this selected subset, Decision-1 gave us a more consistent vote.
 
 ![On the 90 original disagreements, Decision-1 has 87 unanimous triples and GPT has 54; both remain unanimously opposed on 51 answers and their model majorities match on only 16.](/assets/2026/tokenomics/think-fast-evaluator-methodology/04-repeatability-not-correctness.svg)
 
-*Separate three-pass repeatability evidence, not a replacement for the original 80% agreement result. The sample was selected because the judges initially disagreed; it cannot estimate agreement across all answers.*
+*This separate three-pass study measures repeatability and leaves the original 80% agreement result unchanged. The sample was selected because the judges initially disagreed; it cannot estimate agreement across all answers.*
 
-The more interesting finding is the **51 answers where both models were unanimous, but opposed**. Repeating the vote did not make those judgments converge. Taking each model's own majority left 74 opposing majority decisions and only 16 matching ones.
+But look at the **51 answers where both models were unanimous, but opposed**. Repeating the vote did not make those judgments converge. Taking each model's own majority left 74 opposing majority decisions and only 16 matching ones. Both judges could stick to their answers without settling the disagreement.
 
-A stable judge can be consistently wrong. A less stable judge can sometimes be right. Without independent adjudication, this experiment cannot distinguish those possibilities.
+Consistency helps us understand how a judge behaves, but a stable judge can still be wrong and a less stable one can sometimes be right. Independent adjudication would be needed to distinguish those possibilities.
 
-The policy-servicing article also describes later changes to task instructions and evaluation policies. Those are different cohorts. They should not be pooled with this October experiment to produce a more flattering agreement number.
+The policy-servicing article describes later changes to task instructions and evaluation policies. Those cohorts need to stay separate from this October experiment; pooling them would make the agreement number look better without answering the same question.
 
 ## Where this leaves an engineering team
 
-A testing process using an eval follows a fairly simple sequence: **run the application, gather its outputs, run the evals, and summarize the results**. Start with a defined set of inputs and acceptance criteria. Save each output with the task and evidence needed to judge it, then have the evaluator check that collection. Summarize passes, failures, disagreements, cost and elapsed time by test case, rather than only reporting one overall score.
+For your own tests, the basic sequence is **run the application, gather its outputs, run the evals, and summarize the results**. Start with defined inputs and acceptance criteria. Save each output with the task and evidence needed to judge it, then let the evaluator check that collection. Summarizing passes, failures, disagreements, cost and elapsed time by test case makes it easier to see where an overall score hides a problem.
 
-The next step is to inspect the failed or disputed answers and decide what needs to change in the application or the eval instructions. Run the same tests after the change, keeping track of which inputs, criteria and versions were used. In my experiment, the answers were frozen before judging so both models evaluated the same work.
+Inspect the failed or disputed answers before deciding what to change in the application or the eval instructions. Then run the same tests again, keeping track of the inputs, criteria and versions. In my experiment, freezing the answers before judging let both models evaluate the same work. That is a useful boundary to preserve when comparing evaluators.
 
-Decision-1 is worth trying for that judging step. It had substantially lower estimated evaluation cost on the fully priced subset and more consistent votes in the repeat study. A sample of accepted and rejected answers still needs an independent check: matching votes tell us that the judges agree, not that the answers are correct.
+Decision-1 is worth trying for that judging step because its estimated evaluation cost was substantially lower on the fully priced subset and its votes were more consistent in the repeat study. Keep an independent check of a sample of accepted and rejected answers alongside it. That check is what lets you connect the judge's behavior to the quality of the work.
+
+## What's Next
+
+The useful next question is how often a judge accepts an answer that an independent review would reject. Keep the saved packets and compare those reviews with the votes before deciding which parts of the checking process you can safely automate.
 

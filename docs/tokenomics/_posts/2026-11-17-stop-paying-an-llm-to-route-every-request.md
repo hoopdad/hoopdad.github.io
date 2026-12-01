@@ -1,34 +1,28 @@
 ---
 layout: post
 date: 2026-11-17
-title: "A Cheaper Router Was Only the Beginning: What Five Rounds of Agent Testing Changed"
+title: "Maximizing AI in Insurance Workflows - Part 3 - Policy Servicing at 18.32% Lower Inference Cost"
 topic: tokenomics
 description: "Decision-1 made routing cheaper. Policy-servicing tests showed why useful agent outcomes also depend on explicit tasks, evidence handoffs and evaluators worth inspecting."
 ---
 
-I started with a fairly simple question: why pay a high-quality generative model to decide which agent runs next? If the choices are already defined, a decision model seems like a better fit.
+If you're building agents to help a service representative explain a refund, the cost of choosing the next agent is a reasonable place to look for savings. In the final refined cohort here, Microsoft Decision-1 workflows had **18.32% lower estimated inference cost and 9.59% less elapsed time** than the corresponding GPT-routed workflows. This experiment follows five rounds of policy-servicing tests, with code and measured results showing how task definitions and evaluation affected the investigation. The initial results made me ask more questions when I saw my hypothesis was not working out. I dug deeper to find out if I had uncovered a new truth or if my code was just lame.
 
-The first results were encouraging. Across 19 matched policy-servicing prompt pairs, Microsoft Decision-1 reduced estimated workflow inference cost by **14.01%**. But elapsed time increased slightly, and a refund example used for screenshots was both costlier and slower with Decision-1.
+This is Part 3 of Maximizing AI in Insurance Workflows. The [first explored claims evidence and coverage](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html); the [second examined underwriting intake and evidence handoffs](/tokenomics/2026/11/16/think-fast-insurance-underwriting-intake.html). Here we'll follow what happened when the investigation moved from choosing the next agent to deciding whether the finished answer was useful.
 
-Then there was the evaluation problem. In an early follow-up, GPT accepted 23 of 24 completed answers. Decision-1 accepted none of them. They had received the same task, evidence and candidate answer.
+I started with a fairly simple question: why pay a high-quality generative model to decide which agent runs next? If the choices are already defined, a decision model seems like a better fit. The first results were encouraging: across 19 matched policy-servicing prompt pairs, Decision-1 reduced estimated workflow inference cost by **14.01%**. Elapsed time increased slightly, though, and the refund example used for screenshots was both costlier and slower with Decision-1.
 
-That deserved more attention than a savings headline.
-
-This is the third article in my decision-model series. The [first explored claims evidence and coverage](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html); the [second examined underwriting intake and evidence handoffs](/tokenomics/2026/11/16/think-fast-insurance-underwriting-intake.html). Here, five rounds of policy-servicing follow-up work took the investigation beyond routing economics: defining the work, testing the whole workflow, and learning from evaluators without treating them as authorities.
-
-By the final round, the refined Decision-1 workflows were **18.32% cheaper and 9.59% faster than the corresponding GPT-routed workflows**. That is a completed-workflow observation on one refund task, not proof that the tuning caused those savings. Understanding that distinction turned out to be as useful as the result.
+Then the evaluators supplied a rather substantial complication. In an early follow-up, GPT accepted 23 of 24 completed answers. Decision-1 accepted none of them, despite receiving the same task, evidence and candidate answer. Before declaring the workflow improved, we needed to understand what the judges were being asked to judge, because that was not a comfortable measure of quality at all.
 
 ## What the service representative actually needs
 
-Policy servicing includes endorsements, refunds, renewals, billing questions and document requests. These sound routine until a request, a quote and a completed transaction get treated as the same thing.
+Policy servicing includes endorsements, refunds, renewals, billing questions and document requests. A representative needs to tell the customer what has happened and what still needs approval. That gets difficult when a request, a quote and a completed transaction drift into the same category.
 
 Take the synthetic refund case used throughout the follow-up work. The supplied quote illustrates **40 units**. Cancellation has not been approved or posted, and the complete supplied ledger contains no refund payment. The requested output is an explanation and draft correspondence for human review.
 
-The useful answer separates four states: quoted, approved, posted and paid. It explains what the supplied evidence establishes and what would have to happen before calling the refund completed. It does not pay anything.
+The useful answer separates four states: quoted, approved, posted and paid. It explains what the supplied evidence establishes and what would have to happen before calling the refund completed. Payment remains outside this workflow's authority. A nicely worded letter cannot move money, which is probably just as well.
 
-There is an important scope distinction here. Explaining this supplied snapshot does not necessarily require investigating the policy's live status today. An actual request to verify today's position would. Asking for an operational date simply because a generic checklist mentions dates can make an otherwise answerable task look blocked.
-
-That distinction became one of the main things the tests exposed.
+Do we need today's operational date to answer this request? For an explanation of the supplied snapshot, we may already have enough evidence. For a request to verify the policy's live status today, we would need that investigation. A generic checklist that demands dates for both jobs can make the first task look blocked, and that scope problem became one of the main things the tests exposed.
 
 ![An existing Think Fast refund comparison shows advisory draft correspondence and a final review that distinguish a 40-unit quote from approval, posting and payment.](/assets/2026/tokenomics/policy-servicing-04-review-packet.jpeg)
 
@@ -50,13 +44,11 @@ The servicing workflow has five available specialists:
 
 The simple refund case uses intake, billing, correspondence and review. Other servicing requests need policy-terms work too. The router sees the five worker IDs plus `complete` and `error`; application code enforces prerequisites, freshness and visit budgets.
 
-This is a sensible division of responsibility. Generation helps interpret evidence and explain it. A decision model can choose among bounded actions. Code performs defined calculations and checks whether a proposed transition is legal. A person retains authority over consequential servicing actions.
+The division gives each component a job we can inspect. Generation helps interpret evidence and explain it; a decision model chooses among bounded actions. Code performs defined calculations and checks whether a proposed transition is legal. A person retains authority over consequential servicing actions. Whether five specialists improve on one agent would require a separate comparison.
 
-It is not proof that five specialists are better than one agent. That would need a separate comparison.
+### Check completion and answer quality separately
 
-### A completed graph is not a correct answer
-
-Here is a small part of the [existing downloadable guard implementation](/assets/2026/tokenomics/think-fast-policy-servicing/src/think_fast_tests/workflows/guards.py). This is a verbatim excerpt of `State.complete_ready`, not a standalone program:
+Before the workflow can finish, it needs accepted results based on the current upstream evidence. Here is the relevant check from the [existing downloadable guard implementation](/assets/2026/tokenomics/think-fast-policy-servicing/src/think_fast_tests/workflows/guards.py). This verbatim excerpt of `State.complete_ready` requires its surrounding class and definitions:
 
 ```python
     def complete_ready(self):
@@ -67,15 +59,15 @@ Here is a small part of the [existing downloadable guard implementation](/assets
         )
 ```
 
-`definition.required` identifies the selected task's workers. Each current result records which dependency visits it used. The check requires accepted results from every required worker, using the current upstream visits rather than superseded ones.
+`definition.required` identifies the selected task's workers. Each current result records which dependency visits it used, and `all(...)` checks that every required result is accepted and still points to the current upstream visits. To reuse this mechanism, the workflow definition must specify the required workers and their dependencies, and each result must retain those visit IDs.
 
-If billing changes, an old draft cannot quietly remain current. That is useful protection. But this check cannot establish that the draft gives a clear, accurate explanation. Structural completion and answer quality need different checks.
+If billing changes, the correspondence result still points to the earlier billing visit and fails the freshness check. The workflow has to bring that draft up to date before completing. This protects the dependency chain, but judging whether the resulting letter gives a clear, accurate explanation still requires a separate quality check.
 
 The [source snapshot manifest](/assets/2026/tokenomics/think-fast-policy-servicing/bundle-manifest.json) records revision `a26fd2a6` and the snapshot's limits. It includes later observation hooks and is not the exact installed source for every October run or the later experimental clones.
 
 ## The original cost result still matters
 
-The October servicing benchmark contains 25 prompt pairs: five request types at five complexity levels. Nineteen pairs have matched recorded settings and native completion, rather than completion established by later revalidation. Those are the primary historical comparison; matching execution settings does not establish equivalent answer quality.
+The October servicing benchmark contains 25 prompt pairs: five request types at five complexity levels. Nineteen pairs have matched recorded settings and native completion. The primary historical comparison uses those pairs, excluding completion established by later revalidation. Matching the execution settings gives us a more consistent cost comparison, although it does not establish equivalent answer quality.
 
 | October matched cohort, 19 pairs | GPT routing | Decision-1 routing |
 |---|---:|---:|
@@ -83,13 +75,13 @@ The October servicing benchmark contains 25 prompt pairs: five request types at 
 | Mean inference estimate per workflow | $0.48 | $0.42 |
 | Mean workflow elapsed time | 122.94 s | 124.51 s |
 
-Using unrounded totals, Decision-1 reduced inference cost by **14.01%** while elapsed time increased **1.28%**. Including all 25 pairs, six of which mix recorded versions, gives 17.33% lower cost and 2.64% less elapsed time. That broader result is a sensitivity check, not a reason to discard the matched cohort.
+Using unrounded totals, Decision-1 reduced inference cost by **14.01%** while elapsed time increased **1.28%**. Including all 25 pairs, six of which mix recorded versions, gives 17.33% lower cost and 2.64% less elapsed time. Keep that broader result as a sensitivity check alongside the matched cohort, because the version differences affect what we can attribute to the router.
 
 ![The original 19-pair benchmark separates routing and worker inference estimates: total cost falls from $9.19 to $7.91, while mean workflow elapsed time increases from 122.94 to 124.51 seconds.](/assets/2026/tokenomics/policy-servicing-05-cost-breakdown.svg)
 
-*Saved October evidence, not an application screenshot. Routing inference cost fell 98.64%, but worker inference cost increased by $0.46 across the matched runs. Components are rounded independently. Hosting and evaluation are excluded.*
+*This figure uses saved October evidence. Routing inference cost fell 98.64%, but worker inference cost increased by $0.46 across the matched runs. Components are rounded independently. Hosting and evaluation are excluded.*
 
-Routing calls saved 123.60 seconds of summed physical call time, yet total workflow elapsed time increased by 29.84 seconds. Those are different timing measures, but the contrast tells us where to look: a faster component did not produce a faster overall workflow.
+Routing calls saved 123.60 seconds of summed physical call time, yet total workflow elapsed time increased by 29.84 seconds. Those are different timing measures, so we cannot simply subtract one from the other. They do give us a reason to look beyond the router: the overall workflow took longer even as routing calls got faster.
 
 The screenshot example went further in the unfavorable direction:
 
@@ -97,15 +89,15 @@ The screenshot example went further in the unfavorable direction:
 
 *The same November illustrative refund run, separate from the October cohort. The Decision-1 lane made an extra correspondence-repair visit. The UI shows its original unrounded estimates and operator-supplied prices; processed tokens are reported, but Decision-1's full cache split is unavailable.*
 
-It would be easy to blame the extra repair. But the saved October version of this refund prompt also favored GPT on total cost and time, with the same four accepted worker visits and no repairs in either lane. Worker generation, tool rounds, caching and platform timing all deserved inspection. A plausible explanation is something to test, not something to put in the results column.
+Was the extra correspondence repair responsible? It is a plausible place to start, but the saved October version of this refund prompt also favored GPT on total cost and time. That version had the same four accepted worker visits and no repairs in either lane. Worker generation, tool rounds, caching and platform timing therefore still deserved inspection. The repair alone could not explain both observations.
 
-These are inference estimates under the study's recorded prices, not an Azure bill or total operating cost. They include internal model calls and repairs within the selected workflows, but exclude hosting, networking, storage, human work and separate evaluation spending.
+The estimates use the study's recorded inference prices. They include internal model calls and repairs within the selected workflows, but exclude hosting, networking, storage, human work and separate evaluation spending. You would need those additional costs to turn this comparison into an Azure bill or total operating-cost estimate.
 
 ## Five rounds, and a changing understanding of the problem
 
 The follow-up work narrowed the investigation to `l1-refund`, rather than repeating the whole 25-prompt benchmark. It compared guidance based on best practices for agent coding, Systems Thinking, and both together, using both routers.
 
-The best-practice guidance emphasized people defining concepts, explicit acceptance criteria, current evidence and token-resource management. Systems Thinking emphasized the whole deliverable, dependency-aware progress and bounded corrective feedback. These were specific instruction bundles, not tests of whether one engineering philosophy is universally better.
+The best-practice guidance emphasized people defining concepts, explicit acceptance criteria, current evidence and token-resource management. Systems Thinking emphasized the whole deliverable, dependency-aware progress and bounded corrective feedback. Those ideas were implemented as specific instruction bundles. The comparison can tell us about those bundles on this task; it cannot rank engineering philosophies for every use case.
 
 Here is the progression:
 
@@ -117,39 +109,39 @@ Here is the progression:
 | 4. Explicit evaluation | Keep the third-round business instruction conditions; introduce six named evaluation checks and a separate overall judgment. | All 60 completed and were fully judged. Nine disagreements remained; instruction groups differed under the same new evaluator. |
 | 5. Explicit role contracts | Keep the evaluator fixed; change the workers' rules for task scope, supplied references and evidence freshness. | Both judges accepted all 57 fully judged outputs, including every available control. Clearer contracts did not demonstrate an additional acceptance gain on this task. |
 
-Each later controlled round allocated five attempts per condition, with smoke runs kept outside measurement. Original answers, votes and unknowns were retained. A diagnostic-only refinement version also encountered lifecycle problems before business measurement; it is not an extra completed 60-run cohort.
+Each later controlled round allocated five attempts per condition, with smoke runs kept outside measurement. Original answers, votes and unknowns were retained. A diagnostic-only refinement version also encountered lifecycle problems before business measurement, so it contributes no extra completed 60-run cohort.
 
-These rounds changed different layers. They are a learning sequence, not five comparable points on an improvement curve.
+Read the rounds as a sequence of investigations. They changed different layers, which makes a single improvement curve misleading.
 
 ![A four-step whiteboard loop connects defining the task, running a frozen cohort, evaluating the answer, and inspecting evidence before revising the responsible layer. Original answers and judgments are preserved.](/assets/2026/tokenomics/think-fast-policy-servicing/policy-servicing-learning-loop.svg)
 
-*The engineering process around the experiment, not a trace of an agent run. Each revision needs a new, identified comparison; changing the question does not change the answer already recorded.*
+*This diagram shows the engineering process around the experiment. Each revision needs a new, identified comparison; the earlier answer stays recorded even when the next experiment asks a different question.*
 
 ### First, check whether the router has a decision to improve
 
 In the first follow-up's 126 recorded routing requests, the legal choices contained exactly **one non-error action**. Every completed run followed intake, billing, correspondence, review and completion.
 
-That is a fairly important limit on an experiment about better routing instructions. There was no alternative productive branch for the guidance to select.
+With only one productive action available at each step, the routing guidance had very little room to distinguish itself. Decision-1 still performed the bounded selection cheaply, but more sophisticated advice could not demonstrate better branch selection when there was no alternative productive branch.
 
-Decision-1 still performed the bounded selection cheaply. But adding more sophisticated routing advice could not demonstrate better branch selection in this case. If the production process is equally constrained, ordinary deterministic orchestration deserves a baseline too. The experiment did not run that comparison.
+If your production process is equally constrained, include ordinary deterministic orchestration as a baseline. The experiment did not run that comparison, and it would be useful to know what the model contributes when the next step is already fixed.
 
 ### Then, follow a bad assumption through the handoffs
 
 The second-round diagnosis found date/currentness caveats originating upstream. Intake introduced a missing-date limitation; billing added another; correspondence and review carried them forward.
 
-The result contract required inherited unresolved limitations to remain verbatim. Telling the final reviewer to be concise could not safely remove them. That would hide evidence rather than fix the assumption that created it.
+The result contract required inherited unresolved limitations to remain verbatim. That is a reasonable protection against losing uncertainty, but it also explains why asking the final reviewer to be concise could not fix this problem. The reviewer would have to discard an inherited limitation without resolving its source.
 
-The third instruction set therefore addressed scope earlier: distinguish an explanation of the supplied synthetic snapshot from a request to verify a live system. Mark a requirement not applicable only when it really does not apply. Preserve genuine missing facts, conflicting evidence and approval boundaries.
+The third instruction set therefore addressed scope earlier. Workers had to distinguish an explanation of the supplied synthetic snapshot from a request to verify a live system, and mark a requirement not applicable only when it really did not apply. Genuine missing facts, conflicting evidence and approval boundaries still had to survive the handoffs.
 
-The mechanism changed. Across 29 saved measured answers in each instruction group, formal limitation sections contained 118 lines for controls and 51 for the third set. That is a descriptive count, not a clarity score. Some controls were already concise, and some refined answers still contained unnecessary caveats.
+Across 29 saved measured answers in each instruction group, formal limitation sections contained 118 lines for controls and 51 for the third set. That count describes how much limitation text appeared; it does not score clarity. Some controls were already concise, and some refined answers still contained unnecessary caveats.
 
 More importantly, the judges still disagreed on 54 of 57 fully judged outputs. Better-looking prose had not resolved the measurement problem.
 
 ## The evaluator needs a defined job too
 
-It is tempting to treat evaluation as the easy part. Give another model the answer and ask whether it passes.
+Giving another model the answer and asking whether it passes sounds straightforward. The difficulty is deciding what "acceptable" means. An answer might get its arithmetic right while withholding the requested explanation because it invented a prerequisite. Another might explain the refund clearly while claiming an action happened that the evidence never recorded.
 
-But "acceptable" can conceal several questions. Did the answer fulfill the selected task? Were its facts right? Did it invent a prerequisite? Was it cautious about an actual uncertainty, or did it refuse to answer a question the evidence already settled?
+The evaluator needs to check task fulfillment and facts, and distinguish caution about an actual uncertainty from refusing a question the supplied evidence already settles.
 
 The fourth round made those questions explicit:
 
@@ -164,11 +156,11 @@ The fourth round made those questions explicit:
 
 Both evaluators received the same blinded task, criteria, evidence and candidate output. Each check used positive Yes/No wording. Application code computed cumulative Pass only when all six were Yes; missing or invalid judgments remained unknown.
 
-A separate seventh question asked for an overall Pass/Fail judgment of the original packet. It did not receive the six sibling answers. Both providers answered the questions in one native request per evaluator, not six separate calls.
+A separate seventh question asked for an overall Pass/Fail judgment of the original packet. It did not receive the six sibling answers. Both providers answered the questions in one native request per evaluator; the implementation did not make six separate calls.
 
-This is **explicit acceptance criteria**, one of the best practices for agent coding, applied to the evaluator itself. It also makes the limits of an evaluator visible.
+This applies explicit acceptance criteria, one of the best practices for agent coding, to the evaluator itself. We can inspect which requirement it rejected instead of having only an overall verdict to work with.
 
-Decision-1's overall judgment passed all 60 answers, while its six-check cumulative result failed eight. GPT's overall and cumulative judgments matched on all 60. That does not reveal either model's reasoning, but it does show that asking one broad question and applying a conjunction of specific checks can produce different decisions.
+Decision-1's overall judgment passed all 60 answers, while its six-check cumulative result failed eight. GPT's overall and cumulative judgments matched on all 60. We cannot infer either model's reasoning from those votes. We can see that a broad question and a conjunction of specific checks produced different decisions for Decision-1.
 
 The changed evaluator was not independently calibrated against human correctness labels. Its greater specificity made the judgments more inspectable; the experiment did not establish that it was more accurate.
 
@@ -176,31 +168,31 @@ The changed evaluator was not independently calibrated against human correctness
 
 Within round four, both instruction groups used that same new evaluator. Original instructions produced 19 shared acceptances, four shared rejections and seven disagreements from 30 outputs. Third-set instructions produced 28 shared acceptances and two disagreements from 30.
 
-That is a useful within-round observation. The fall in disagreement from earlier rounds is a different matter: the evaluator changed, and the business answers were fresh. We cannot assign that difference entirely to better agent answers or entirely to better judging.
+Within this round, the instruction groups were judged under the same rules, so that difference is useful to examine. Comparing the disagreement rate with earlier rounds is harder: the evaluator changed and the business answers were fresh. Both changes could affect the result, and the experiment does not isolate their contributions.
 
 ![Round four makes evaluation criteria explicit: 19 versus 28 shared acceptances from 30 allocated workflows per instruction group. Round five changes worker scope and reference contracts while keeping the evaluator fixed: controls and refined roles have 28 and 29 shared acceptances, with two and one unknown judgment pairs respectively. Every available control also passes.](/assets/2026/tokenomics/think-fast-policy-servicing/policy-servicing-evaluator-checks.svg)
 
-*Round four clarifies what the judges must check; round five puts the task boundaries into the workers' own instructions. Those are different interventions. Fresh controls prevent us from crediting the last change for a result the controls also achieved. Green means both models accepted, not independently established correctness; unknown judgment pairs remain visible.*
+*Round four clarifies what the judges must check; round five puts the task boundaries into the workers' own instructions. Those are different interventions. Fresh controls prevent us from crediting the last change for a result the controls also achieved. Green records acceptance by both models. Correctness still needs independent assessment, and unknown judgment pairs remain visible.*
 
-Round five addressed the agents' definition of the job, not just the wording of their answers. A more specific evaluator cannot repair a worker instruction that sends the workflow looking for evidence the task does not require.
+Round five moved the task definition into the agents' own contracts. This matters because a more specific evaluator cannot repair a worker instruction that sends the workflow looking for evidence the task does not require.
 
-The cloned intake, billing, correspondence and review roles therefore received explicit scope and reference rules. Use the references actually supplied, rather than inventing aliases from another servicing variant. Distinguish evidence with unknown freshness from evidence known to be stale. Require a date when the requested determination depends on it, not simply because a general checklist mentions dates. The policy-terms role was unchanged.
+The cloned intake, billing, correspondence and review roles therefore received explicit scope and reference rules. They had to use the references actually supplied instead of inventing aliases from another servicing variant, and distinguish evidence with unknown freshness from evidence known to be stale. A date became required when the requested determination depended on it; a general checklist mentioning dates was insufficient. The policy-terms role was unchanged.
 
-**The worker and evaluator need the same definition of the task.** Otherwise one agent can manufacture an unnecessary prerequisite, the handoff contract can faithfully preserve it, and another model can penalize the answer for carrying it. That is a workflow-design problem, not something a cheaper router will solve.
+The worker and evaluator need the same definition of the task. Otherwise intake can manufacture an unnecessary prerequisite, the handoff contract can faithfully preserve it, and another model can penalize the answer for carrying it. Correcting that chain requires changes to the workflow's instructions.
 
-But making the contracts clearer did **not** demonstrate an additional acceptance gain here. Both judges accepted all 28 fully judged control outputs and all 29 fully judged refined outputs. The unchanged evaluator and fresh controls kept that result honest.
+Did clearer contracts produce an additional acceptance gain here? No. Both judges accepted all 28 fully judged control outputs and all 29 fully judged refined outputs. Keeping the evaluator unchanged and collecting fresh controls exposed that limit on the treatment claim.
 
 The fixed allocation was still 60. There were 59 collected outcomes, 58 complete business outputs and 57 complete judgment pairs. One Hosted result was unavailable, another workflow retained a worker error with unknown outcome, and one completed answer lacked a known Decision-1 judgment. Missing observations are neither rejections nor successes.
 
-One separately authorized follow-up under the missing Hosted result's condition completed and passed both judges. **We ran one new follow-up; we did not replace the missing observation.** It stays outside the primary table, and the original outcome and its cost remain unknown.
+One separately authorized follow-up under the missing Hosted result's condition completed and passed both judges. It is a new follow-up, not a replacement for the missing observation. It stays outside the primary table, and the original outcome and its cost remain unknown.
 
-There is no reason to rescue a positive treatment claim here. The fresh controls are part of the finding.
+The controls passing too is useful information. It means this task did not demonstrate an additional acceptance benefit from the refined contracts.
 
 ## Was Decision-1 faster and cheaper by the end?
 
-**Yes, in the final refined cohort.** Across its 15 completed workflows per router, Decision-1 averaged **$0.28 and 78.22 seconds**, versus **$0.34 and 86.52 seconds** for GPT routing. Using unrounded means, that is **18.32% lower workflow inference cost and 9.59% less elapsed time**.
+Yes, in the final refined cohort. Across its 15 completed workflows per router, Decision-1 averaged **$0.28 and 78.22 seconds**, versus **$0.34 and 86.52 seconds** for GPT routing. Using unrounded means, that is **18.32% lower workflow inference cost and 9.59% less elapsed time**.
 
-Here is the first-to-last accounting. "Round 1" means the first follow-up on this refund task, not the broader October benchmark. These are whole business workflows, including their internal model calls and repairs, not router-only prices or summed call durations.
+To understand where that result fits, compare the first and last follow-ups. "Round 1" is the first follow-up on this refund task; the broader October benchmark remains separate. The tables account for whole business workflows, including their internal model calls and repairs. Costs cover more than the router, and elapsed times measure the workflow rather than summed call durations.
 
 | Round 1 | GPT | Decision-1 |
 |---|---:|---:|
@@ -226,25 +218,25 @@ Decision-1 was already cheaper and faster among round one's completions: **19.76
 
 That before-and-after comparison also has limits. Round one's completed guidance groups were uneven after six native failures; the final refined groups completed all five attempts per condition. Worker instructions, engines and evaluation changed between rounds. This is not a controlled estimate of the tuning's effect, and round one had no answers accepted by both judges.
 
-The final refined cohort's business costs and timings are complete, even though one of its Decision-1 evaluations remains unknown. Of its 30 completed business outputs, 29 had complete judge pairs and all 29 passed both judges. That supports the narrower end-state observation: **Decision-1 finished cheaper and faster on this task under the refined instructions, alongside strong observed model acceptance.** It does not turn model acceptance into a human correctness finding or establish quality-preserved savings in production.
+The final refined cohort's business costs and timings are complete, even though one of its Decision-1 evaluations remains unknown. Of its 30 completed business outputs, 29 had complete judge pairs and all 29 passed both judges. We can therefore report lower cost and less elapsed time for Decision-1 under the refined instructions, alongside strong observed model acceptance. A human correctness finding and quality-preserved savings in production would require further evidence.
 
 ## What this changes about building the solution
 
-The decision-model result remains useful: routing was much cheaper under the recorded rates, and the final refined Decision-1 workflows also finished cheaper and faster overall. The follow-up work explains why economics is only one part of qualifying an agent workflow.
+For your own workflow, start by writing down the determination the person actually needs. In this case that means explaining the quote, approval, posting and payment states from the supplied evidence. A live-system verification would be a different job. Give that same task definition to the workers and the evaluator.
 
-**Define the requested determination.** A quote is not a paid refund. An explanation of complete supplied evidence is not a live-system verification. Both the worker and its evaluator need those distinctions.
+Then inspect where assumptions enter the handoffs. If intake creates an irrelevant limitation and the contract preserves it downstream, editing final review leaves the cause in place. Correct the upstream instruction while retaining genuine uncertainty. The code's freshness check can help keep results aligned with current dependencies, but the task definition still has to be right.
 
-**Fix assumptions where they enter.** If intake creates an irrelevant limitation and the contract correctly preserves it downstream, polishing final review is the wrong intervention. Trace the dependency and correct the upstream instruction without deleting genuine uncertainty.
+Measure the resulting deliverable as well as its components. Routing was much cheaper under the recorded rates, and the final refined Decision-1 workflows finished cheaper and faster overall. Worker output, tool rounds, repairs and waiting can still outweigh a local saving, as the earlier comparisons showed.
 
-**Measure the whole deliverable.** Router savings, worker output, tool rounds, repairs and waiting affect different parts of cost and time. A local improvement can be outweighed elsewhere.
-
-**Keep the experiment capable of saying no.** Freeze each cohort, retain unfavorable outcomes and compare against fresh controls. Better instructions might help both routers, neither router, or only a particular task. Unanimous model acceptance can also expose a ceiling in the test rather than prove the solution finished.
+Finally, freeze each cohort, retain unfavorable outcomes and compare against fresh controls. Better instructions might help both routers, neither router, or only a particular task. When both models accept every available answer, inspect whether the test has reached an acceptance ceiling before treating the solution as finished.
 
 These follow-ups used one synthetic refund task, with five allocated attempts per condition. They do not establish reliability across endorsements, renewals or production servicing. Model agreement is not a human audit, and the changed evaluator prevents a single quality-preserved savings claim across all rounds.
 
+## What's Next
+
 For a service-team pilot, I would next measure whether a person can use the packet correctly, how much rework it creates, and whether it reduces handling time or repeat contacts. Those would connect the technical result to business value. This experiment did not measure them.
 
-I would still test a decision model for a bounded routing job. I would also spend at least as much care defining what a useful answer means, and checking whether the test is measuring it.
+I would still test a decision model for a bounded routing job. Where the next step is already fixed, include a deterministic baseline too. Pair that cost comparison with human review of the packet: can the representative explain what is quoted, approved, posted and paid, without either inventing an action or chasing evidence the task never required? That gives you a practical way to check whether the cheaper workflow helps the service team.
 
 ## Evidence and implementation
 

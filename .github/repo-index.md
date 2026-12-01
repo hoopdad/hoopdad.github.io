@@ -1,6 +1,26 @@
 # Repository index
 
 ## Freshness
+- November 29 Part 6 local copy at baseline `15967655`: added
+  `docs\tokenomics\_posts\2026-11-29-think-fast-insurance-software-incident.md`
+  and six assets under
+  `docs\assets\2026\tokenomics\think-fast-insurance-software-incident`.
+  All seven files match writings staging; all 14 article resource URLs and
+  the literal Python excerpt resolve in isolated development Jekyll output.
+  Existing author files and shared preview were preserved. Desktop/mobile
+  visual review remains outstanding; copied does not mean review-ready.
+  No branch switch, commit, push, production build or publication.
+- November 29 local copy at baseline `15967655`, from writings `f9c06b75`:
+  author approved replacement of the four clean tracked claims, underwriting,
+  policy-servicing and evaluator articles. Added
+  `docs\tokenomics\_posts\2026-11-19-think-fast-insurance-product-testing.md`
+  and its four assets under
+  `docs\assets\2026\tokenomics\think-fast-insurance-product-testing`.
+  All 51 selected file hashes match staging; existing assets were identical,
+  not replaced. All five pages and 41 unique local targets rendered in
+  isolated development Jekyll output. Existing screenshot/editorial blockers
+  remain; the external writings ledger records copied, not review-ready.
+  No branch switch, commit, push, production build or publication.
 - November 24 author-approved local revision handoff at baseline `adbe89fd`:
   replaced only the claims (November 3), underwriting (November 16) and
   evaluator (November 19) articles from writings using blog-post.ps1's guarded

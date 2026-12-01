@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 530" role="img" style="font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive">
+  <title>Source-derived incident advisory workflow, not an observed trace</title>
+  <desc>Intake feeds diagnosis, contract review, mitigation and final operator review. Each downstream role also requires earlier accepted results. Review requires every other current result. A human retains all consequential action.</desc>
+  <defs>
+    <filter id="squiggle" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5"/>
+    </filter>
+    <marker id="ah-blue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M1.5,1 L7.5,4.5 L1.5,8" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ah-green" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M1.5,1 L7.5,4.5 L1.5,8" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="600" height="530" fill="#fefdf8"/>
+  <g filter="url(#squiggle)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#eaf2fd" stroke="#2563eb">
+      <rect x="25" y="70" width="160" height="78" rx="6"/>
+      <rect x="220" y="70" width="160" height="78" rx="6"/>
+      <rect x="415" y="70" width="160" height="78" rx="6"/>
+      <rect x="415" y="205" width="160" height="78" rx="6"/>
+      <path d="M192 109 Q202 104 213 109" fill="none" marker-end="url(#ah-blue)"/>
+      <path d="M387 109 Q397 104 408 109" fill="none" marker-end="url(#ah-blue)"/>
+      <path d="M495 155 Q503 177 495 198" fill="none" marker-end="url(#ah-blue)"/>
+      <path d="M408 244 Q327 257 247 244" fill="none" marker-end="url(#ah-blue)"/>
+      <path d="M51 99 Q105 102 159 99" fill="none"/>
+      <path d="M246 99 Q300 102 354 99" fill="none"/>
+      <path d="M441 99 Q495 102 549 99" fill="none"/>
+      <path d="M441 234 Q495 237 549 234" fill="none"/>
+    </g>
+    <rect x="60" y="205" width="180" height="78" rx="6" fill="#f3ecfd" stroke="#7c3aed"/>
+    <path d="M86 234 Q150 237 214 234" fill="none" stroke="#7c3aed"/>
+    <path d="M150 290 Q144 317 150 343" fill="none" stroke="#16a34a" marker-end="url(#ah-green)"/>
+    <rect x="60" y="350" width="180" height="70" rx="6" fill="#eaf7ec" stroke="#16a34a"/>
+    <path d="M86 379 Q150 382 214 379" fill="none" stroke="#16a34a"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="300" y="30" font-size="18" font-weight="bold" fill="#263238">An incident handoff with current evidence</text>
+    <text x="300" y="51" font-size="11" fill="#37474f">Design view: arrows show the main sequence, not a recorded run.</text>
+    <g fill="#1e3a8a" font-size="12" font-weight="bold">
+      <text x="105" y="93">Intake</text><text x="300" y="93">Diagnosis</text><text x="495" y="93">Contract</text><text x="495" y="228">Mitigation plan</text>
+    </g>
+    <g fill="#1e3a8a" font-size="10">
+      <text x="105" y="117">Scope supplied facts</text><text x="105" y="134">No live inspection</text>
+      <text x="300" y="117">Requires intake</text><text x="300" y="134">Preserve alternatives</text>
+      <text x="495" y="117">Requires intake + diagnosis</text><text x="495" y="134">Frozen fixture check</text>
+      <text x="495" y="252">Requires all three earlier</text><text x="495" y="269">Bounded proposal only</text>
+    </g>
+    <text x="150" y="228" font-size="12" font-weight="bold" fill="#4c1d95">Operator review</text>
+    <text x="150" y="252" font-size="10" fill="#4c1d95">Requires ALL four current</text>
+    <text x="150" y="269" font-size="10" fill="#4c1d95">accepted worker results</text>
+    <text x="150" y="373" font-size="12" font-weight="bold" fill="#14532d">Human operator</text>
+    <text x="150" y="397" font-size="10" fill="#14532d">Review and authorize action</text>
+    <text x="415" y="351" font-size="12" fill="#37474f">Repair changes a visit ID.</text>
+    <text x="415" y="373" font-size="11" fill="#37474f">Old dependent outputs become stale.</text>
+    <text x="415" y="395" font-size="11" fill="#37474f">Repair within budget or stop.</text>
+    <text x="300" y="460" font-size="11" fill="#37474f">Five first visits + at most two repairs.</text>
+    <text x="300" y="482" font-size="11" fill="#37474f">Eight routes, including terminal; at most 15 logical model calls.</text>
+    <text x="300" y="507" font-size="11" fill="#37474f">Advisory completion does not deploy, widen access or replay payments.</text>
+  </g>
+</svg>
