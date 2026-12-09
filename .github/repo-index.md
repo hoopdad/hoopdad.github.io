@@ -1,6 +1,42 @@
 # Repository index
 
 ## Freshness
+- December 9 successful Part 7 refresh on existing `fix/drafts-view-wsl`:
+  copied the current migration article and five dedicated assets from writings
+  source `9aa50d97` using the copy owner's explicit `-ReplaceExisting` mode.
+  Added `07-migration-completed-flow.png` and `08-migration-cost-timing.png`;
+  both show completed run `48dd9abe2e4d461380ee8a2b5dfa1509`, with manual
+  scenario cost estimates clearly labeled. All six selected hashes match.
+  SVGs 02/03 now match source LF bytes without changing their XML or results.
+  The earlier `04-migration-application.png` remains unreferenced and untouched.
+  Existing preview-helper/Gemfile work and destination branch are preserved.
+  Actual destination development build passes in 236.071 seconds, with all five
+  built image hashes matching and 13 local body targets resolving. Failed
+  illustrations are absent from the current article. Direct-main Git delivery
+  is separately author-authorized with `[skip ci]` and no PR; no deployment
+  or publication is implied.
+- December 8 Part 7 screenshot follow-up on existing `fix/drafts-view-wsl`:
+  with explicit approval, merged only the screenshot section into the prior
+  untracked article, then ran the scoped copy helper. Added
+  `04-migration-application.png` under the dedicated migration asset directory.
+  Article and all four assets match writings SHA-256 hashes. The setup capture
+  is labeled illustrative; both live lanes ended in error without a packet.
+  Actual destination development build passed in isolated output; rendered
+  screenshot bytes and 17 local resources verified. Existing preview-helper/
+  Gemfile work is preserved. No commit, push or publication.
+- Draft preview helper update at baseline `8f256da`: root `drafts-view.ps1`
+  retains native Ruby support and falls back to Ubuntu/WSL with `bundle` or
+  `bundle3.2`. Native discovery accepts RubyInstaller's `bundle.bat` as well
+  as `bundle.cmd`. The gem lockfile includes Windows UCRT alongside the existing
+  Linux platforms. Additional arguments are forwarded to Jekyll; no paths added/deleted.
+- December 8 Part 7 local copy at baseline `8f256da`: added
+  `docs\tokenomics\_posts\2026-12-07-think-fast-insurance-data-migration.md`
+  and three SVGs under
+  `docs\assets\2026\tokenomics\think-fast-insurance-data-migration`.
+  All four SHA-256 hashes match writings staging; six referenced shared
+  resources already exist and were not changed. The external writings ledger
+  records copied, preserving the required application screenshot blocker.
+  No branch switch, commit, push, production build or publication.
 - November 29 Part 6 local copy at baseline `15967655`: added
   `docs\tokenomics\_posts\2026-11-29-think-fast-insurance-software-incident.md`
   and six assets under
@@ -112,7 +148,9 @@
 - `topic` is separate from URL categories; `tags` cross-list topics. Optional
   `description` supplies card/search copy, and numeric `series_order` orders chapters.
 - Run Jekyll commands from `docs`: `bundle exec jekyll build`.
-- `drafts-view.ps1` and `drafts-view.sh` serve drafts with `bundle exec jekyll serve -D`; the PowerShell helper configures local gems and restores missing dependencies.
+- Root `drafts-view.ps1` and `drafts-view.sh` serve drafts with `bundle exec jekyll serve -D`.
+  The PowerShell helper prefers native Ruby, falls back to Ubuntu/WSL, restores
+  missing dependencies, and forwards extra Jekyll arguments (for example `--port 4001`).
 - Browser checks from `docs`: `npm test`. `playwright.config.cjs` owns desktop/mobile
   projects and a temporary loopback preview; `tests\blog.spec.cjs` covers discovery,
   search, articles, series, theme, copy, responsive overflow, and no-JS navigation.
