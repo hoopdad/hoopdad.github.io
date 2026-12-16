@@ -1,6 +1,14 @@
 # Repository index
 
 ## Freshness
+- December 16 local copy at baseline `ca7e74e`: added
+  `docs\ai\_posts\2026-12-16-why-chatbots-wait-while-markets-move.md`
+  and its dedicated `docs\assets\2026\ai\why-chatbots-wait-while-markets-move`
+  tree from writings `8e55df95` using the scoped copy helper. All 12 selected
+  files match source SHA-256 hashes. Resources include four images, two
+  image prompts, four public source-document snapshots and their license.
+  The linked December 21 Part 2 post is not present in this checkout.
+  No commit, push or publication.
 - December 9 successful Part 7 refresh on existing `fix/drafts-view-wsl`:
   copied the current migration article and five dedicated assets from writings
   source `9aa50d97` using the copy owner's explicit `-ReplaceExisting` mode.
