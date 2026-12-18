@@ -5,9 +5,7 @@ topic: tokenomics
 description: "The prompts, specialist agents, skills and MCP tools behind Think Fast's model selectors, with the clarifications and failed attempts across a multi-session, multi-model build."
 ---
 
-This post is about how I took the Think Fast UI from a fixed-choice application to allowing comparisons of a mix of models.
-I'm sharing how I went through that as the journey can be as interesting as the destination. And you get to see where I lost
-my mind in frustration and identified what I call the Bureaucrat Agent anti-pattern.
+This post is about how I took the Think Fast UI from a fixed-choice application to allowing comparisons of a mix of models. I'm sharing how I went through that as the journey can be as interesting as the destination. And you get to see where I lost my mind in frustration and identified what I call the Bureaucrat Agent anti-pattern.
 
 I asked GitHub Copilot to add four model selectors to Think Fast so I could choose the models running each side of an agent-workflow comparison. This is the build story, using my prompts and the resulting behavior to show what helped, what needed clarification, and where we both had to correct course. The visible change was four dropdowns. The work reached across six repositories, with the application tiers separated to give specialists a focused working context.
 
