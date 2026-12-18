@@ -2,14 +2,18 @@
 layout: post
 title: "Four Model Dropdowns, Six Repositories - Steering Copilot Beyond the Prompt"
 topic: tokenomics
-description: "The prompts, clarifications and failed attempts behind Think Fast's model selectors: a multi-session collaboration with GitHub Copilot, from a feature request to working model choices."
+description: "The prompts, specialist agents, skills and MCP tools behind Think Fast's model selectors, with the clarifications and failed attempts across a multi-session, multi-model build."
 ---
 
-I asked GitHub Copilot to add four model selectors to Think Fast so I could choose the models running each side of an agent-workflow comparison. This is the build story, using my prompts and the resulting behavior to show what helped, what needed clarification, and where we both had to correct course. The visible change was four dropdowns. The work reached across six repositories.
+This post is about how I took the Think Fast UI from a fixed-choice application to allowing comparisons of a mix of models.
+I'm sharing how I went through that as the journey can be as interesting as the destination. And you get to see where I lost
+my mind in frustration and identified what I call the Bureaucrat Agent anti-pattern.
+
+I asked GitHub Copilot to add four model selectors to Think Fast so I could choose the models running each side of an agent-workflow comparison. This is the build story, using my prompts and the resulting behavior to show what helped, what needed clarification, and where we both had to correct course. The visible change was four dropdowns. The work reached across six repositories, with the application tiers separated to give specialists a focused working context.
 
 Think Fast compares generative-model and Microsoft Decision-1 routing in workflows for insurance processes and customer support. An orchestrator chooses the next worker, while the workers do the business-process work. The [series introduction](/tokenomics/2026/11/03/maximize-ai-insurance-workflow1.html) explains the experiment. Here, we're looking at how the application was built.
 
-This is also a concrete follow-up to [The New Management Problem](/tokenomics/2026/06/13/coding-agent-management.html) and [the coding-agent operating model](/tokenomics/2026/06/14/coding-agent-operating-model.html). Copilot did implementation and troubleshooting; I supplied direction, checked the experience and pushed back when the work wandered.
+This is also a concrete follow-up to [The New Management Problem](/tokenomics/2026/06/13/coding-agent-management.html) and [the coding-agent operating model](/tokenomics/2026/06/14/coding-agent-operating-model.html). We used multiple coding agents and models, reusable skills and MCP tools across several sessions. I supplied direction, checked the experience and pushed back when the work wandered.
 
 The blocks marked **Prompt excerpt** preserve my wording. **Consolidated prompt** blocks combine a request with its actual clarifications, or shorten a long request, with spelling corrected. We didn't start with one perfect prompt. Dates below are Eastern Time.
 
@@ -22,7 +26,7 @@ Here's the November 19 request, combined with the answers to Copilot's clarifica
 **Consolidated prompt - feature and acceptance**
 
 <!-- prompt:P01 -->
-> Design the change, plan the critical path and parallel work, then build,
+> /fleet Design the change, plan the critical path and parallel work, then build,
 > test and deploy through the existing scripts.
 >
 > Let me choose the Foundry project deployment for each lane's orchestrator
@@ -48,6 +52,31 @@ The fallback needed investigation too. A fixed Hosted Agent package doesn't auto
 
 *Follow each lane's choices into the accepted comparison, then into actual-call evidence. This is the design we were asking for; the retained execution results come later.*
 
+## How that prompt became a team
+
+I used GitHub Copilot CLI's standard `/fleet` mode to delegate the work to multiple agents. The repository instructions supplied our project requirements and specialist ownership boundaries; they didn't define Fleet mode itself. A coordinator gathered the agents' results and sent work to separate critics. Copilot subagents handled tasks such as architecture research and a "rubber-duck" design critique, while an MCP child-agent runner dispatched work into the owning repositories.
+
+The repository split was a context-management choice. I wanted each specialist working from its tier's code and requirements slice, plus the shared contracts it needed. The web agent could concentrate on UI state and rendering without carrying the API's entire implementation through that change.
+
+The coordinator's job was to keep the end-to-end objective and dependencies in view, passing focused assignments and collecting compact handoff records. The aim was to keep local working context relevant while preserving enough information to integrate the tiers. That creates coordination overhead too, so I wasn't assuming that adding agents would automatically mean fewer tokens.
+
+The distinction between skills and MCP matters here. Copilot loaded the `design` skill before the feature design work, then `route-flow-debug` and `e2e-test` during the later repair. Those are reusable procedures that tell an agent how to approach a job. MCP (Model Context Protocol) exposes callable tools: the `repo-index` tool checked the workspace map, while `child-agent-runner` started repository-specific jobs.
+
+This produced actual assignments. The first selector wave started jobs for the web, API, agent runtime and test-workflow repositories, mixing design work with frontend cleanup. It wasn't one agent claiming to wear four hats (a surprisingly expandable wardrobe).
+
+Model choice applied to the coding team too. These are the development assistants, separate from the Foundry deployments selected inside Think Fast.
+
+| Development work | Coding models observed in the session records |
+|---|---|
+| Coordination and scoped implementation/review | GPT-6.1 Sol and GPT-6.2 Sol |
+| Foundry feasibility and pricing research | GPT-6.1 Terra |
+| Rubber-duck design critiques | Claude Sonnet 5.5 |
+| Bounded exploration and acceptance preflight | GPT-6 Luna |
+
+Reasoning and context settings varied as well. Across the feature, repair and later restoration sessions, the records show `low`, `medium`, `high` and `max` reasoning settings, with both `long_context` and `default` context-tier labels. For example, on November 20 the coordinator changed from GPT-6.1 Sol at medium reasoning to GPT-6.2 Sol at high reasoning with long context. The November 23 repair later used GPT-6.2 Sol at max with long context.
+
+I wasn't specifying every child's settings in every prompt. The audited native task calls omitted those overrides, and their resolved choices came from session inheritance or agent defaults. That matters if you want to reproduce the approach: naming a specialist doesn't tell you which model it ran. And changing a model, reasoning level or context setting alongside code and deployment changes doesn't establish which change produced the improvement. We didn't run a controlled comparison of the coding team.
+
 ## Why I was already pushing back on gates
 
 There was some history behind the last line of that prompt. During the earlier workflow-selection work, I had asked Copilot for the graph from local code completion to Foundry. Too many stops were being described as blockers, when some were simply work the agent still needed to do.
@@ -59,7 +88,7 @@ My frustration also produced this, on November 11.
 <!-- prompt:P02 -->
 > Your  assertion that any proof is needed is false. The only proof is a deployed application that meets my requirements. Proceed
 
-That was too broad. There were real packaging failures and a full VM disk among the problems. Saying that only the deployed outcome matters doesn't make the checks needed to reach it safely disappear.
+At this point, I was cursing "Bureaucrat Agents" and not just under my breath. But that was too broad. There were real packaging failures and a full VM disk among the problems. Saying that only the deployed outcome matters doesn't make the checks needed to reach it safely disappear.
 
 A more useful correction came when a historical marker was disabling the application's Run button. I had required testing, and that had been turned into an application rule that prevented running it. I explicitly asked for the inferred marker to be removed. Copilot reported the warning gone and Run enabled after refresh, while correctly leaving fresh-run acceptance unfinished.
 
@@ -145,7 +174,11 @@ do not substitute another workflow or fabricate a view. -->
 
 ## Choosing another model was another test
 
-After that, I requested live token-price lookup as a separate enhancement. That added its own acceptance questions, and it would be easy to blur them into the model-selection story.
+After that, I requested live token-price lookup as a separate enhancement. I asked the current session to research the official sources and write the opening prompt for a new session. We carried the requirements and workflow references forward explicitly, rather than expecting the new conversation to remember the previous one.
+
+That next session used the MCP runner to start API and web source work with overlapping job lifetimes, followed by separate critic jobs. This is a concrete example of the parallelism I was asking for. It doesn't tell us how much faster delivery became.
+
+Pricing also added its own acceptance questions, and it would be easy to blur them into the model-selection story.
 
 For example, a model could be throttled while its price lookup was correct. I eventually made that distinction explicit.
 
@@ -162,7 +195,7 @@ On November 23 I reported another failing combination, this time involving Decis
 
 <!-- prompt:P08 -->
 ```text
-The Decision-1.1 orchestrator with GPT-5.6 Sol workers versus Decision-1
+/fleet The Decision-1.1 orchestrator with GPT-5.6 Sol workers versus Decision-1
 with GPT-5.6 Sol workers is failing. Resolve the execution problem and
 remove the extra diagnostic text crowding the comparison view.
 Work unattended.
@@ -170,13 +203,15 @@ Work unattended.
 
 There was a weakness in this report too. My prose named that pair, but the pasted accepted binding described a different current pair. The requested reproduction and the historical failed run needed to stay separate. A precise run identifier helps only when you attach it to the right question.
 
-Copilot reproduced a reasoning-model continuation defect in the source. When a model uses tools, the next request may need protocol state from the previous response as well as the tool result. The repair preserved that continuation. The old run hadn't retained enough parser detail to prove that this explained its particular failure, so that causal claim remained open.
+For this repair, Copilot dispatched separate execution and UI investigators. One followed the model-call path, while the other examined presentation and recovery state. They returned findings to the coordinator before the implementation and release work continued.
+
+The execution investigation reproduced a reasoning-model continuation defect in the source. When a model uses tools, the next request may need protocol state from the previous response as well as the tool result. The repair preserved that continuation. The old run hadn't retained enough parser detail to prove that this explained its particular failure, so that causal claim remained open.
 
 After the source and release work, the requested Decision-1.1/Sol versus Decision-1/Sol comparison completed on both sides. The run record has 31 successful physical calls matching the accepted model roles, with final business responses in both lanes.
 
 There was one more twist. The observer initially rejected a difference in capitalization of a provider model-family name. Copilot corrected that comparison while keeping the selected-deployment and run-identity checks, then checked the same saved evidence again. It didn't need another model run to fix the checker.
 
-Here's what those completed comparisons establish. Read the model roles across each row, rather than assuming the left side always means a generative router.
+Here's what those completed comparisons establish.
 
 | Local date | Left orchestrator / workers | Right orchestrator / workers | Observed result |
 |---|---|---|---|
