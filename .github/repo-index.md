@@ -1,6 +1,15 @@
 # Repository index
 
 ## Freshness
+- December 18 author-approved Think Fast copy at baseline `eacb7608`: added
+  `docs\tokenomics\_posts\2026-12-17-think-fast-copilot-model-selection-delivery.md`
+  and its dedicated `docs\assets\2026\tokenomics\think-fast-copilot-model-selection-delivery`
+  directory with two conceptual SVGs. Copied only the selected article/assets
+  using the writings helper with exact-byte verification. The first consolidated
+  prompt uses a blockquote; other prompt text and formatting are preserved.
+  Supporting session research and editorial status remain in writings.
+  The author separately authorized direct `main` commit/push with Actions
+  skipped and no PR; no deployment or live publication is implied.
 - December 16 local copy at baseline `ca7e74e`: added
   `docs\ai\_posts\2026-12-16-why-chatbots-wait-while-markets-move.md`
   and its dedicated `docs\assets\2026\ai\why-chatbots-wait-while-markets-move`
