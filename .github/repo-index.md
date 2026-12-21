@@ -1,6 +1,10 @@
 # Repository index
 
 ## Freshness
+- December 21 Outside-in Insights Part 2: added
+  `docs\ai\_posts\2026-12-21-deterministic-code-in-front-of-an-llm-judge.md`
+  and its dedicated `docs\assets\2026\ai\deterministic-code-in-front-of-an-llm-judge`
+  tree from the writings mirror. Part 3 is not yet in this checkout.
 - December 18 author-approved Think Fast copy at baseline `eacb7608`: added
   `docs\tokenomics\_posts\2026-12-17-think-fast-copilot-model-selection-delivery.md`
   and its dedicated `docs\assets\2026\tokenomics\think-fast-copilot-model-selection-delivery`
