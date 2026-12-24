@@ -4,6 +4,26 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 
 const topicKeys = ['agents', 'ai-engineering', 'tokenomics', 'cloud', 'data'];
+// Expected counts come from the Markdown copies on disk, so new posts need no test changes
+// and a post missing from the archive or search index is still caught.
+const publishedUrls = async () => {
+  const site = path.resolve(__dirname, '..', '_site');
+  const files = (await fs.readdir(site, { recursive: true })).map((file) => file.replaceAll('\\', '/'));
+  const copies = files.filter((file) => /^[^/]+\/\d{4}\/\d{2}\/\d{2}\/[^/]+\.md$/.test(file));
+  const listed = await Promise.all(copies.map(async (file) => {
+    const [, header] = (await fs.readFile(path.join(site, file), 'utf8')).split(/^---$/m);
+    return !/^unlisted: true$/m.test(header);
+  }));
+  const urls = copies.filter((_, index) => listed[index]).map((file) => `/${file.replace(/\.md$/, '.html')}`).sort();
+  expect(urls.length).toBeGreaterThan(0);
+  return urls;
+};
+const topicCount = async (request, topic) => {
+  const posts = await (await request.get('/search.json')).json();
+  const count = posts.filter((post) => post.topic === topic || post.tags.includes(topic)).length;
+  expect(count).toBeGreaterThan(0);
+  return count;
+};
 const screenshot = async (page, testInfo, name, fullPage = false) => {
   const directory = process.env.BLOG_SCREENSHOTS || testInfo.outputDir;
   await fs.mkdir(directory, { recursive: true });
@@ -17,7 +37,7 @@ const openNavigation = async (page) => {
   if (await menu.isVisible()) await menu.click();
 };
 
-test('curated home, topic hierarchy, and accessible navigation', async ({ page }, testInfo) => {
+test('curated home, topic hierarchy, and accessible navigation', async ({ page, request }, testInfo) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
@@ -42,12 +62,12 @@ test('curated home, topic hierarchy, and accessible navigation', async ({ page }
   await page.locator('.more-topics summary').click();
   await page.getByRole('link', { name: 'Cloud Architecture', exact: true }).first().click();
   await expect(page).toHaveURL(/\/topics\/cloud\/$/);
-  await expect(page.locator('.article-card')).toHaveCount(6);
+  await expect(page.locator('.article-card')).toHaveCount(await topicCount(request, 'cloud'));
   await noOverflow(page);
   expect(errors).toEqual([]);
 });
 
-test('full-text search, topic filters, empty results, and deep links', async ({ page }, testInfo) => {
+test('full-text search, topic filters, empty results, and deep links', async ({ page, request }, testInfo) => {
   await page.goto('/search/?q=loop%20engineering');
   await expect(page.locator('#search-status')).toContainText('articles found');
   await expect(page.locator('#search-results')).toContainText('Token Efficiency Lessons From Loop Engineering Part 1');
@@ -62,9 +82,10 @@ test('full-text search, topic filters, empty results, and deep links', async ({ 
   await expect(page.locator('#search-results .article-card')).toHaveCount(0);
   await page.locator('#search-input').fill('');
   await page.locator('#search-topic').selectOption('data');
-  await expect(page.locator('#search-results .article-card')).toHaveCount(4);
+  const dataPosts = await topicCount(request, 'data');
+  await expect(page.locator('#search-results .article-card')).toHaveCount(dataPosts);
   await page.reload();
-  await expect(page.locator('#search-results .article-card')).toHaveCount(4);
+  await expect(page.locator('#search-results .article-card')).toHaveCount(dataPosts);
   await noOverflow(page);
 });
 
@@ -95,7 +116,7 @@ test('theme preference persists between pages and keyboard menu closes', async (
   await screenshot(page, testInfo, 'dark-home');
   await page.goto('/archive/');
   await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
-  await expect(page.locator('.archive-row')).toHaveCount(35);
+  await expect(page.locator('.archive-row')).toHaveCount((await publishedUrls()).length);
   await noOverflow(page);
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'light');
@@ -113,7 +134,7 @@ test('all original articles, topic hubs, internal discovery links, and feed reso
   const indexResponse = await request.get('/search.json');
   expect(indexResponse.ok()).toBe(true);
   const posts = await indexResponse.json();
-  expect(posts).toHaveLength(35);
+  expect(posts.map((post) => post.url).sort()).toEqual(await publishedUrls());
   for (const post of posts) {
     expect(topicKeys).toContain(post.topic);
     const response = await request.get(post.url);
@@ -181,7 +202,7 @@ test('navigation and reading remain available without JavaScript', async ({ brow
   await expect(page.locator('.topic-page h1')).toHaveText('Agents');
   await page.goto('/search/');
   await page.getByRole('link', { name: 'browse every article in the archive' }).click();
-  await expect(page.locator('.archive-row')).toHaveCount(35);
+  await expect(page.locator('.archive-row')).toHaveCount((await publishedUrls()).length);
   await noOverflow(page);
   await context.close();
 });
