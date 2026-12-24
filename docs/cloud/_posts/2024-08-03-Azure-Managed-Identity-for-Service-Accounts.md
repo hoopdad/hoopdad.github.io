@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Azure Managed Identity for Service Accounts"
+description: "Why Azure Managed Identities beat stored passwords for service accounts, with Terraform, C# and REST examples."
+in_brief:
+  - "A Managed Identity lets your application sign in to other Azure services without a stored password."
+  - "Azure handles the credentials, so nobody has to rotate a password or risk an outage when one expires."
+  - "You get Terraform to set it up, plus two ways to use it: the .NET SDK, or a REST call from any language."
 ---
 
 ## Why am I writing about Managed Identities on this lovely summer Saturday afternoon?

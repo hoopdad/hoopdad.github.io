@@ -3,6 +3,10 @@ layout: post
 title: "Persistent, Proactive Agents - Part 2 - Why We Put Boring Python Code in Front of an LLM Judge"
 topic: agents
 description: "Why Outside-in Insights checks citations, recipients and calendar slots in Python before model evaluation, and where human judgment still matters."
+in_brief:
+  - "Let plain Python check the facts it can prove, such as email addresses, calendar conflicts, and trusted sources. It is fast and gives the same answer every time."
+  - "After that, a separate AI model judges fit and tone. If a draft still fails after four rounds, it is not shown."
+  - "Passing both checks does not make a draft true or wise. Read it before you approve it."
 ---
 
 This is part 2 of a three-part series on running persistent, proactive enterprise agents on Microsoft Foundry. In [Part 1](/ai/2026/12/16/why-chatbots-wait-while-markets-move.html), we looked at moving from reactive chatbots to role-specific drafts (`Actions Already Taken`) that wait for your approval.

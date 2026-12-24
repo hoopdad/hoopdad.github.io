@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Automate File Loading with AWS and Snowflake"
+description: "Set up AWS and Snowflake so that new files load themselves, using S3 event notifications and a Snowflake pipe."
+in_brief:
+  - "Once this is set up, any system can drop a file in S3 and Snowflake loads it. No schedule is needed."
+  - "The steps move back and forth between AWS and Snowflake. Follow them in order, because each one needs details from the one before."
+  - "Expect a short wait. In my tests, a file could take 30 to 40 seconds or more to be picked up."
 ---
 
 ## About this Post

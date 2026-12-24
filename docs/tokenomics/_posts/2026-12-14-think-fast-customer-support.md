@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 10 - When Customer Support Needs Specialists"
 topic: tokenomics
 description: "Follow the six-role customer-support workflow, inspect its completion rule, and compare 22 matched routing pairs without assuming a multi-agent advantage."
+in_brief:
+  - "Simple support questions need only a few specialist agents. Mixed questions may need all of them."
+  - "Using Decision-1 to choose the next step cut model cost by 19.98% and average time by 8.92% across 22 matched tests. Five ran slower."
+  - "I did not test whether six agents beat one well-equipped agent. That is still an open question."
 ---
 
 Changing the router in a six-role customer-support workflow produced a **19.98% lower inference estimate and 8.92% lower average elapsed time** across 22 matched prompt pairs. In this experiment, we can follow the specialists' responsibilities and code, then use the measured comparison to decide whether cheaper routing deserves a closer look in your support workflow.

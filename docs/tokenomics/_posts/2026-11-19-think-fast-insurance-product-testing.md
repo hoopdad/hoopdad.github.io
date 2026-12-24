@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 5 - Product Testing with AI Agents"
 topic: tokenomics
 description: "How AI agents turn insurance rule changes into reviewable regression-test proposals, and what saved GPT versus Decision-1 routing results tell us about cost and waiting time."
+in_brief:
+  - "Agents can turn an insurance rule change into proposed tests, with the expected results and any missing evidence listed for a reviewer."
+  - "Using Decision-1 to choose the next step cut model cost by 21.74% across 17 matched tests. Five of them ran slower."
+  - "A proposed test is not a passed test. Someone still has to run it on the real system and approve the release."
 ---
 
 Preparing regression tests for an insurance product change means connecting the approved rule to expected results and the evidence a reviewer needs. This Think Fast walkthrough explores how AI specialists can assemble that proposal. In the saved routing experiment, whole-workflow inference cost was **21.74% lower** with Decision-1 choosing the next specialist than with GPT routing, across the matched completed cohort. The Python handoff code and results below help explain what became cheaper and where a person still needs to check the work.
@@ -154,4 +158,4 @@ Then measure what happens after the packet reaches a person. How much reconstruc
 
 ## What's Next
 
-The next step is to execute the proposed regression cases against a controlled implementation and retain the results alongside the packet. That would let us examine whether the test design catches the intended defect. The matching completed application screenshot is also still missing after the failed illustrative comparison. Until those gaps are resolved, this draft shows the handoff mechanism and historical routing economics while leaving product-test effectiveness open.
+The next step is to execute the proposed regression cases against a controlled implementation and retain the results alongside the packet. That would let us examine whether the test design catches the intended defect. Until then, this article shows the handoff mechanism and historical routing economics while leaving product-test effectiveness open.

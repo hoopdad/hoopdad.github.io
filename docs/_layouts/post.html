@@ -16,6 +16,7 @@ layout: default
       <span>{{ post_minutes }} min read</span>
       {% if page.modified_date %}<span>Updated {{ page.modified_date | date: "%b %-d, %Y" }}</span>{% endif %}
     </div>
+    {% include post-tools.html %}
     {% if page.series %}
       {% assign current_series = site.data.series | where: "key", page.series | first %}
       {% assign chapters = site.posts | where: "series", page.series | where_exp: "post", "post.hidden != true" | sort: "series_order" %}
@@ -24,6 +25,14 @@ layout: default
   </header>
   <div class="reading-layout">
     <div class="reading-body">
+      {% if page.in_brief.size > 0 %}
+        <section class="in-brief" aria-labelledby="in-brief-title">
+          <h2 id="in-brief-title">In brief</h2>
+          <ul>
+            {% for point in page.in_brief %}<li>{{ point | escape }}</li>{% endfor %}
+          </ul>
+        </section>
+      {% endif %}
       <div class="prose" id="article-content">{{ content }}</div>
       {% if page.series %}
         <nav class="chapter-navigation" aria-label="Series chapters">

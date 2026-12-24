@@ -5,6 +5,10 @@ series: loop-engineering
 series_order: 4
 tags: [agents]
 description: How agents, skills, tools, and instructions fit together inside the Copilot CLI ecosystem.
+in_brief:
+  - "Ask your AI tool to review your past sessions and find the waste. It can then build the agents, skills, and tools to fix it."
+  - "Skills explain how to do a job, agents keep the work focused, and tools handle routine steps without using the model."
+  - "I turned this into a script that sets up new projects with these pieces already in place."
 ---
 
 ![relationship between agents, skills, tools, instructions, and github copilot cli](/assets/2026/loop-engineering/github-copilot-cli-ecosystem-wide-32x9-v3-final-preview.jpg)

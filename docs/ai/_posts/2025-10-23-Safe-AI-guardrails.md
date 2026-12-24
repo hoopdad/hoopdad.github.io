@@ -3,6 +3,11 @@ layout: post
 title:  "Safe AI - Part 2 - Guardrails.ai and OpenAI on Azure"
 series: safe-ai
 series_order: 2
+description: "Testing the Guardrails AI bias check around an OpenAI model on Azure, including where the check got it wrong."
+in_brief:
+  - "Guardrails AI is a Python library that checks a model's answers. I tested its bias check with OpenAI on Azure."
+  - "A normal question passed. A question built on a stereotype was blocked, but I had to try hard to get a biased answer."
+  - "The check was not always right. Some answers it flagged were really warnings against bias, so test your settings."
 ---
 
 This is the next post in a series of articles about AI Safety and ways to

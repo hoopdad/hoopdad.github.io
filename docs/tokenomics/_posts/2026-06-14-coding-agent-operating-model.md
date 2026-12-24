@@ -4,6 +4,11 @@ title: "The Operating Model: Rules, Agents, Critics, and Deployment"
 topic: agents
 series: coding-agent-operating-model
 series_order: 4
+description: "A practical delivery flow for coding agents, with rules, a red team, a critic, and deployment, each step checked by another agent."
+in_brief:
+  - "Coding agents need a workflow, not just a prompt: rules, design, security review, build, checks, deployment, and feedback."
+  - "Give separate agents separate jobs. One builds, one looks for security problems, and one checks that the work matches the request."
+  - "Automated does not mean unchecked. Limit what each agent can do, and review its output at every stage."
 ---
 
 ![Managing AI Coding Agents in the Enterprise](/assets/2026/coding-agents-enterprise/managing-ai-coding-agents-in-the-enterprise.png)

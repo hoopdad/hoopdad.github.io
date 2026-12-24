@@ -3,6 +3,10 @@ layout: post
 title:  "Continuous Learning with Agent Communication Skills"
 topic: agents
 description: Build on your strengths and use agent feedback to sharpen the way you communicate, learn, and work.
+in_brief:
+  - "Ask your agent to score how you communicate with it, with your strengths first. Building on what works is as useful as fixing what does not."
+  - "My strongest habit was turning a good session into something reusable, such as a better skill or instruction."
+  - "My weaker spots were setting priorities and saying when to stop. A short closing line in a request can fix that."
 ---
 
 Getting ever better in communicating with agents is **the** skill. Tools are

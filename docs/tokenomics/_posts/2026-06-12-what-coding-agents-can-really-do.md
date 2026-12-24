@@ -4,6 +4,11 @@ title: What These Agents Can Actually Do
 topic: agents
 series: coding-agent-operating-model
 series_order: 2
+description: "Coding agents work on anything written as text, from infrastructure to policy. Clear standards decide how useful they are."
+in_brief:
+  - "Coding agents can do more than write code. They can work on anything stored as text, such as infrastructure, security policy, and tests."
+  - "With tools, they can also take action, so that access needs to be controlled."
+  - "They follow the standards you give them. If your standards are vague, the results will be too."
 ---
 
 ![Managing AI Coding Agents in the Enterprise](/assets/2026/coding-assistants-enterprise/managing-ai-coding-agents-in-the-enterprise.png)

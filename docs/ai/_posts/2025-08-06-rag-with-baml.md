@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Retrieval Augmented Generation (RAG) with BAML and PostgreSQL"
+description: "A working RAG proof of concept that uses PostgreSQL as the vector database and BAML for the prompts."
+in_brief:
+  - "Retrieval Augmented Generation (RAG) finds the most relevant parts of a document and sends only those to the AI model. That can reduce cost and time."
+  - "PostgreSQL can store and search the vectors, so you may not need a separate vector database to get started."
+  - "BAML keeps the prompt in its own file, with structured answers and automatic retries. The full source code is on GitHub."
 ---
 
 Leverage advanced features widely available in PostgreSQL alongside the increased reliability and smarter maintenance of BAML for prompts in RAG solutions!

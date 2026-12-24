@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Azure Managed Identities with Event Hub's Kafka"
+description: "Connect a Java Spring app to Azure Event Hubs through its Kafka interface, using a Managed Identity instead of a password."
+in_brief:
+  - "Azure Event Hubs works with applications written for Kafka, so you can send events through the Kafka interface."
+  - "A Managed Identity lets the app sign in without a stored password that someone could leak or misuse."
+  - "The guide covers Terraform for the setup, the Java settings to change, and how to check that messages are flowing."
 ---
 
 A How-To guide with code examples, screenshots, and explanations.

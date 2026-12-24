@@ -3,6 +3,10 @@ layout: post
 title:  "Your Vision Matters"
 topic: agents
 description: Start with human ambition and useful outcomes, not with what the model can generate.
+in_brief:
+  - "Using AI only to speed up what you already do misses the bigger opportunity. New outcomes start with human vision."
+  - "Microsoft's Judson Althoff describes three traits of organizations that get this right: AI in the flow of work, innovation by everyone, and good oversight."
+  - "AI is good at getting from step to step. People can leap ahead on intuition, and that is where your vision matters."
 ---
 
 ## Innovating for Outcomes with AI: Your Vision Matters

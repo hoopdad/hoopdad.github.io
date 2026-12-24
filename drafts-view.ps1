@@ -29,15 +29,31 @@ if (-not (Get-Command bundle -ErrorAction SilentlyContinue)) {
     }
     else {
         if (-not (Get-Command wsl -ErrorAction SilentlyContinue)) {
-            throw "Ruby/Bundler not found. Install Ruby with Bundler, or configure Ruby in Ubuntu on WSL as described in README.md."
+            throw "Ruby/Bundler not found. Install Ruby with Bundler, or configure Ruby in a WSL distribution as described in README.md."
         }
 
-        $wslDocsPath = & wsl --distribution Ubuntu --exec wslpath -a (Get-Location).Path
+        # Use the first WSL distribution that has Bundler.
+        $env:WSL_UTF8 = "1"
+        $distro = $null
+        foreach ($name in @(& wsl --list --quiet)) {
+            $name = $name.Trim()
+            if (-not $name -or $name -like "docker-desktop*") { continue }
+            & wsl --distribution $name --exec bash -lc "command -v bundle || command -v bundle3.2" | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                $distro = $name
+                break
+            }
+        }
+        if (-not $distro) {
+            throw "No WSL distribution with Bundler was found. See README.md for local development setup."
+        }
+
+        $wslDocsPath = & wsl --distribution $distro --exec wslpath -a (Get-Location).Path
         if ($LASTEXITCODE -ne 0) {
-            throw "Could not resolve the docs directory in Ubuntu on WSL. Check that the Ubuntu distribution is installed and available."
+            throw "Could not resolve the docs directory in $distro on WSL."
         }
 
-        Write-Host "Using Ruby/Bundler in Ubuntu on WSL."
+        Write-Host "Using Ruby/Bundler in $distro on WSL."
         $serveScript = @'
 set -euo pipefail
 cd -- "$1"
@@ -47,7 +63,7 @@ if command -v bundle >/dev/null 2>&1; then
 elif command -v bundle3.2 >/dev/null 2>&1; then
     bundler=bundle3.2
 else
-    echo "Ruby/Bundler not found in Ubuntu on WSL. See README.md for local development setup." >&2
+    echo "Ruby/Bundler not found on WSL. See README.md for local development setup." >&2
     exit 1
 fi
 "$bundler" config set --local path "vendor/bundle"
@@ -55,7 +71,9 @@ fi
 "$bundler" check >/dev/null 2>&1 || "$bundler" install
 exec "$bundler" exec jekyll serve -D "$@"
 '@
-        & wsl --distribution Ubuntu --exec bash -lc ($serveScript.Replace("`r", "")) -- $wslDocsPath.Trim() @JekyllArguments
+        # Windows PowerShell 5.1 strips embedded quotes from native arguments, so pass the script as base64.
+        $encodedScript = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($serveScript.Replace("`r", "")))
+        & wsl --distribution $distro --exec bash -lc "source <(echo $encodedScript | base64 -d)" -- $wslDocsPath.Trim() @JekyllArguments
         exit $LASTEXITCODE
     }
 }

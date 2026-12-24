@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Private Network Access with Portal Tools"
+description: "Fixing the DNS and browser errors that block Azure Machine Learning in the portal when public network access is off."
+in_brief:
+  - "If you turn off public access to an Azure service, its portal tools can fail with confusing browser errors, even over a VPN."
+  - "Check DNS first. The service name must lead to a private IP address. A public address is a red flag."
+  - "Then check your browser. In my case, the last fix was allowing the site to connect to devices on my local network."
 ---
 
 A How-To guide with design concepts, screenshots, and explanations.

@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 7 - Reviewing a Data Migration with AI Agents"
 topic: tokenomics
 description: "Trace mapping, row validation and balance checks through an advisory migration review, with Python handoff code and 19 matched GPT versus Decision-1 pairs."
+in_brief:
+  - "Matching totals do not prove that a data migration worked. Check the field mapping first, then the records, then the balances."
+  - "Using Decision-1 to choose the next step cut model cost by 18.24% across 19 matched tests, but time by only 2.32%."
+  - "The agents prepare a review packet with open questions clearly marked. A person still approves the migration."
 ---
 
 Decision-1 routing lowered model inference cost by **18.24% across 19 matched migration-workflow pairs**, while elapsed time fell just **2.32%**. That gives us a useful comparison when deciding how to route work in an insurance data-migration review. We'll walk through the mapping and validation work, look at a Python evidence handoff, and compare the measurements behind those two very different savings.

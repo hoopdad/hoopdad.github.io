@@ -4,6 +4,10 @@ date: 2026-11-17
 title: "Maximizing AI in Insurance Workflows - Part 3 - Policy Servicing at 18.32% Lower Inference Cost"
 topic: tokenomics
 description: "Decision-1 made routing cheaper. Policy-servicing tests showed why useful agent outcomes also depend on explicit tasks, evidence handoffs and evaluators worth inspecting."
+in_brief:
+  - "In the final round of tests, using Decision-1 to choose the next agent cut model cost by 18.32% and time by 9.59%."
+  - "Cheaper steps were not enough. The agents and the AI judges also needed the same clear definition of the task."
+  - "When results look wrong, trace the problem back to where it started. Here, an early agent added a requirement nobody had asked for."
 ---
 
 If you're building agents to help a service representative explain a refund, the cost of choosing the next agent is a reasonable place to look for savings. In the final refined cohort here, Microsoft Decision-1 workflows had **18.32% lower estimated inference cost and 9.59% less elapsed time** than the corresponding GPT-routed workflows. This experiment follows five rounds of policy-servicing tests, with code and measured results showing how task definitions and evaluation affected the investigation. The initial results made me ask more questions when I saw my hypothesis was not working out. I dug deeper to find out if I had uncovered a new truth or if my code was just lame.

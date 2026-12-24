@@ -3,6 +3,10 @@ layout: post
 title:  "Don't Make Me Look: Agents, Outcomes, and the End of the Dashboard"
 topic: agents
 description: The surface has changed. Design agents to deliver outcomes, not another dashboard for a person to watch.
+in_brief:
+  - "A dashboard still leaves you to read, decide, and act. An agent can do much of that for you."
+  - "I compare a calendar dashboard with a Chief of Staff agent that recommends the one priority for the day."
+  - "Building either one takes similar effort, so spend it teaching an agent what a good result looks like."
 ---
 
 I'll start with the provocative idea, then get into an example.

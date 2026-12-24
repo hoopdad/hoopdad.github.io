@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 6 - Investigating Core-System Incidents with AI Agents"
 topic: tokenomics
 description: "Compare GPT and Decision-1 routing for an evidence-linked incident handoff, with prerequisite-bound Python code and nine matched historical pairs."
+in_brief:
+  - "Agents can collect the evidence about a system failure and suggest a safe next check. A person decides what to do."
+  - "Using Decision-1 to choose the next step cut model cost by 15.52% and time by 4.77%, but on only nine matched tests."
+  - "Cheaper was not always better. In one timeout case, the answer took longer and both AI judges rejected it."
 ---
 
 Across nine hypothetical incident scenarios, Decision-1 routing used **15.52% less model inference spending** and **4.77% less elapsed time** than GPT routing with the same exact prompt. This experiment tests a workflow for gathering information and diagnostics for technical support investigating an insurance core-system integration incident. We'll walk through the specialist workflow, its Python evidence handoff and the measured comparison, including a timeout case where cheaper routing produced a slower answer.

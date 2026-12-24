@@ -4,6 +4,11 @@ title:  "Token Efficiency Lessons From Loop Engineering Part 2"
 series: loop-engineering
 series_order: 2
 tags: [agents]
+description: "One prompt, one team of agents, one deployed app: what it cost with two different models, and what still needed fixing."
+in_brief:
+  - "One detailed prompt was enough for a team of agents to build and deploy a working AI chat app on its own."
+  - "Opus 4.8 gave the better result for 5,458 AI credits. GPT-5.3-Codex was faster and used 1,012, but with lower quality."
+  - "Both needed small fixes afterward, mostly for network access. Set a time and credit limit before you start."
 ---
 *Updated after initial publish with GPT-5.3-Codex additional info - see below*
 
@@ -36,7 +41,7 @@ It works! Ask it questions, get answers back from an LLM.
 
 Here's the inventory of infrastructure resources created by this process. It used Terraform and my recommendation is to use Infrastructure as Code (IaC) when building in this method. It is easier for AI to iterate on because it is a written, durable construct, not imperative commands to be run based on the state of resources. It actually plugged into my hub-and-spoke network and utilized some other existing resources in the hub.
 
-One prompt, and minor deployment tweaks (details below). It ran from 8:28AM to 3:42PM completely unattended, 6 hours and 44 minutes. It consumed 5,458 AI Credits of Opus 4.8. 
+One prompt, and minor deployment tweaks (details below). It ran from 8:28AM to 3:42PM completely unattended, 7 hours and 14 minutes. It consumed 5,458 AI Credits of Opus 4.8. 
 
 *Update for GPT-5.3-Codex*
 GPT-5.3-Codex was selected for a second run. It ran much faster, but with a lower quality outcome.

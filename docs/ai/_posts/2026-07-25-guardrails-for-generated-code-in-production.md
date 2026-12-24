@@ -3,6 +3,10 @@ layout: post
 title:  "Guardrails for AI-Generated Code in Production"
 tags: [agents, guardrails]
 description: Put production-grade checks around generated code without losing the productivity of agentic delivery.
+in_brief:
+  - "Let only your pipeline push code to production, and never give an AI agent that access."
+  - "Use fixed, non-AI checks as gates. In my test, a Python checker was right every time, while an AI model got only 7 of 25 right on a large case."
+  - "The post includes a working example with Ruff for code style, Bandit for security, and a GitHub workflow that blocks bad releases."
 ---
 
 ## Agent Code Writers: awesome to some, huge risk for others

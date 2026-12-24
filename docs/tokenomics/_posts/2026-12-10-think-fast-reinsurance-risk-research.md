@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 8 - Keeping Reinsurance Research Tied to Its Sources"
 topic: tokenomics
 description: "Follow source validation into a reinsurance research brief, inspect Python evidence bindings, and compare routing cost and elapsed time across 13 matched pairs."
+in_brief:
+  - "A research summary is only as good as its sources. Check that they cover the same group and date before you combine them."
+  - "Using Decision-1 to choose the next step cut model cost by 6.22% across 13 matched tests, but the work took 6.80% longer."
+  - "The code ties each finding to the evidence behind it, so a reviewer can trace a number back to its source."
 ---
 
 Decision-1 routing costs **6.22% less** across 13 matched reinsurance research comparisons, while the workflows take **6.80% longer**. That gives us a practical question for this walkthrough: can a cheaper coordinator help assemble a useful research brief when the expensive work includes checking what its sources actually support? We'll follow a small exposure example through the agents, Python evidence bindings and a live application run, then examine the measured trade-off.

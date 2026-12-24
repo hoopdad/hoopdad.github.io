@@ -53,6 +53,48 @@
     if (dropdown && !dropdown.contains(event.target)) dropdown.open = false;
   });
 
+  const tools = document.querySelector('.post-tools');
+  if (tools) {
+    const toolsStatus = tools.querySelector('.tools-status');
+    const announce = (message) => {
+      toolsStatus.textContent = message;
+      setTimeout(() => { if (toolsStatus.textContent === message) toolsStatus.textContent = ''; }, 4000);
+    };
+    const closeTools = () => {
+      const open = tools.querySelector('details[open]');
+      if (open) open.open = false;
+      return open;
+    };
+    document.addEventListener('click', (event) => { if (!tools.contains(event.target)) closeTools(); });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeTools()?.querySelector('summary').focus();
+    });
+    const copyFrom = (url) => {
+      const text = fetch(url).then((response) => {
+        if (!response.ok) throw new Error('Markdown copy unavailable');
+        return response.text();
+      });
+      // Safari only allows a delayed copy when the clipboard is handed a promise.
+      if (window.ClipboardItem) {
+        return navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((value) => new Blob([value], { type: 'text/plain' })) })]);
+      }
+      return text.then((value) => navigator.clipboard.writeText(value));
+    };
+    if (navigator.clipboard) tools.querySelectorAll('button').forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        try {
+          if (button.dataset.copyUrl) await copyFrom(button.dataset.copyUrl);
+          else await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+          announce(button.dataset.thenOpen ? 'Prompt copied. Paste it into Claude.' : 'Copied');
+          if (button.dataset.thenOpen) window.open(button.dataset.thenOpen, '_blank', 'noopener');
+        } catch (_) {
+          announce('Copying was blocked. Select the text instead.');
+        }
+      });
+    });
+  }
+
   const article = document.querySelector('#article-content');
   if (article) {
     const headings = [...article.querySelectorAll('h2, h3')];
@@ -69,7 +111,7 @@
         links.set(heading, link);
       });
       document.querySelector('.reading-toc').hidden = false;
-      if (matchMedia('(max-width: 1000px)').matches) document.querySelector('.reading-toc details').open = false;
+      if (matchMedia('(max-width: 62.5em)').matches) document.querySelector('.reading-toc details').open = false;
       const observer = new IntersectionObserver((entries) => {
         const current = entries.find((entry) => entry.isIntersecting);
         if (!current) return;

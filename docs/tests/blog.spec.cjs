@@ -223,3 +223,58 @@ test('claims reference assets are local, intact, and browsable', async ({ page, 
   await expect(page).toHaveURL(/\/evaluation\.html$/);
   await expect(page.locator('#repeatability')).toBeVisible();
 });
+
+test('posts offer a Markdown copy, AI links, and a citation', async ({ page, context, request }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const post = '/ai/2025/08/06/rag-with-baml.html';
+  await page.goto(post);
+  await expect(page.locator('link[type="text/markdown"]')).toHaveAttribute('href', /rag-with-baml\.md$/);
+  const response = await request.get(post.replace('.html', '.md'));
+  expect(response.ok()).toBe(true);
+  const markdown = await response.text();
+  expect(markdown).toContain('author: "Mike Olivieri"');
+  expect(markdown).toContain(`https://hoopdad.github.io${post}`);
+  expect(markdown).toContain('{{input.question}}');
+
+  const clipboard = async () => (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  await page.getByText('Use with AI').click();
+  await page.getByRole('button', { name: 'Copy as Markdown' }).click();
+  await expect(page.locator('.tools-status')).toHaveText('Copied');
+  expect(await clipboard()).toBe(markdown);
+  const prompt = await page.locator('#tools-prompt').textContent();
+  for (const [name, key] of [['Open in GitHub Copilot', 'prompt'], ['Open in ChatGPT', 'q']]) {
+    const href = await page.getByRole('link', { name }).getAttribute('href');
+    expect(new URL(href).searchParams.get(key)).toBe(prompt);
+  }
+  await noOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.post-tools details[open]')).toHaveCount(0);
+
+  await page.getByText('Cite this post').click();
+  await page.getByRole('button', { name: 'Copy citation' }).click();
+  await expect.poll(clipboard).toBe(await page.locator('#tools-citation').textContent());
+  await noOverflow(page);
+});
+
+test('Markdown copies leave out comments and site-only markup', async ({ request }) => {
+  const posts = await (await request.get('/search.json')).json();
+  for (const post of posts) {
+    const response = await request.get(post.url.replace(/\.html$/, '.md'));
+    expect(response.ok(), post.url).toBe(true);
+    const prose = (await response.text()).replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$/gm, '');
+    expect(prose, post.url).not.toMatch(/<!--|\{:|\{% (post_url|raw)|\]\(\/|localhost/);
+  }
+});
+
+test('posts open with an In brief box that the Markdown copy repeats', async ({ page, request }) => {
+  const post = '/ai/2025/08/06/rag-with-baml.html';
+  await page.goto(post);
+  const box = page.getByRole('region', { name: 'In brief' });
+  await expect(box.getByRole('listitem')).toHaveCount(3);
+  await expect(page.locator('.in-brief + #article-content')).toHaveCount(1);
+  await expect(page.locator('#article-toc')).not.toContainText('In brief');
+  const markdown = await (await request.get(post.replace('.html', '.md'))).text();
+  expect(markdown).toContain('## In brief');
+  for (const point of await box.getByRole('listitem').allTextContents()) expect(markdown).toContain(`- ${point}`);
+  await noOverflow(page);
+});

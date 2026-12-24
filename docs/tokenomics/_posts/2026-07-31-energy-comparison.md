@@ -2,6 +2,10 @@
 layout: post
 title:  "Energy Comparison: CPU, GPU+ML, GPU+LLM"
 description: Measure the energy behind automation and learn when not using AI is the better engineering decision.
+in_brief:
+  - "I measured the energy used to judge the sentiment of a review three ways on one laptop: simple rules, a small trained model, and large language models."
+  - "The language models used roughly 25,000 to 100,000 times more energy per review than the simple rules."
+  - "The small trained model came within about four points of the 3B language model's accuracy, using over 1,200 times less energy. Pick the right tool for the job."
 ---
 
 Scaling up automations that will run many times requires looking at total costs.

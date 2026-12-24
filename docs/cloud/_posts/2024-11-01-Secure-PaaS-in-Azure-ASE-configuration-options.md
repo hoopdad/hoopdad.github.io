@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "A More Secure PaaS Environment in Azure - ASE Configuration Options"
+description: "Choosing between zone redundancy and dedicated hosts for an Azure App Service Environment: availability versus isolation."
+in_brief:
+  - "An Azure App Service Environment (ASE) can run on dedicated hosts or be zone redundant. You are choosing between isolation and availability."
+  - "Dedicated hosts keep other customers off your hardware. They cost more, and the attack they prevent is extremely rare."
+  - "Zone redundancy copies your environment across three data centers in a region. Unless you have very specific security needs, it is already secure enough."
 ---
 
 ## What is an Application Service Environment?

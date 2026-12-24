@@ -4,6 +4,11 @@ title:  "Token Efficiency Lessons From Loop Engineering Part 1"
 series: loop-engineering
 series_order: 1
 tags: [agents]
+description: "What loop engineering means, the apps I built with teams of agents, and why scope and clarity save the most tokens."
+in_brief:
+  - "Loop engineering means setting up agents with different jobs that check each other's work until a goal is met."
+  - "I built several complete cloud apps this way. Clear scope and firm boundaries were what saved tokens, again and again."
+  - "You own what your agents build. Mine kept trying to turn on public network access after I had told them not to."
 ---
 
 # Which Loops are you Engineering?

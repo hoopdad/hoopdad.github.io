@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Monoliths Are Still Bad, Even In Terraform"
+description: "How to design Terraform modules people will reuse, by separating hardened modules from deployment patterns."
+in_brief:
+  - "The more a Terraform module tries to do, the less likely anyone is to reuse it."
+  - "Make each module one of two things: a small hardened module that meets your standards, or a deployment pattern that wires several together. Never both."
+  - "Small modules are easier to test, and you do not have to retest the ones that did not change."
 ---
 
 ## Reusability in Infrastructure as Code

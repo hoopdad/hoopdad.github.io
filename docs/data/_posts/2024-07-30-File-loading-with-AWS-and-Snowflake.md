@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "File Loading with AWS and Snowflake"
+description: "Step by step: create a CSV file, stage it in Amazon S3, and load it into a Snowflake table with snowsql."
+in_brief:
+  - "This guide takes a CSV file from your computer to Amazon S3, then into a Snowflake table."
+  - "You set up the S3 bucket and Snowflake stages once. After that, each new file is easier to load."
+  - "In my test, Snowflake loaded files of 10,000 rows each very quickly once they were in S3."
 ---
 
 This follows a hypothetical use case of creating a CSV file locally, then using Amazon S3 to stage the file for Snowflake, finally importing it into Snowflake.

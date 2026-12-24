@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 2 - AI Agents for Underwriting Intake"
 topic: tokenomics
 description: "Compare GPT and Decision-1 routing for underwriting intake: 20.85% lower estimated workflow inference cost in 22 matched pairs, with evidence-linked referrals."
+in_brief:
+  - "Agents can gather the evidence for an insurance application and list what is missing. The underwriter still makes the decision."
+  - "Using Decision-1 to choose the next step cut model cost by 20.85% and time by 12.01% across 22 matched tests."
+  - "When an early finding changes, later work based on it must be redone. The code tracks this so old results are not reused."
 ---
 
 Preparing an underwriting referral means gathering the evidence someone needs to review a commercial submission. In this Think Fast experiment, Microsoft Decision-1 routing had **20.85% lower** estimated whole-workflow inference cost and **12.01% lower** elapsed time than GPT routing across 22 matched historical prompt pairs. Both approaches kept GPT workers. We'll look at the measured comparison and the code behind its evidence handoffs, because a cheaper readiness note is useful only if the underwriter can follow its reasoning. The experiment did not measure human review time or production savings.

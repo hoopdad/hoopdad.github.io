@@ -4,6 +4,11 @@ title: The New Management Problem
 topic: agents
 series: coding-agent-operating-model
 series_order: 3
+description: "What I learned from building apps with Copilot without writing a line of code: agents still need a good manager."
+in_brief:
+  - "I built example apps with GitHub Copilot and did not write a line of code. It worked, but it took good management."
+  - "My job was to set direction, write clear requirements, review results, and step in when the AI got stuck."
+  - "Clear writing, managing scope, and knowing how software fits together matter more than ever. Do not only buy tools; build those skills."
 ---
 
 ![Managing AI Coding Agents in the Enterprise](/assets/2026/coding-agents-enterprise/managing-ai-coding-agents-in-the-enterprise.png)

@@ -4,6 +4,11 @@ title:  "Token Efficiency Lessons From Loop Engineering Part 3"
 series: loop-engineering
 series_order: 3
 tags: [agents]
+description: "How specialist agents, a loop of loops, and compact instructions produced my best build so far, and what it cost."
+in_brief:
+  - "Specialist agents who review each other's work catch problems that one general agent misses, much like a good human team."
+  - "Clear written requirements and shorter instruction files saved tokens. An hour of planning can replace many hours of fixes."
+  - "This build used a fair amount of tokens but gave my best result so far. Whether that is worth it is a judgment call."
 ---
 This is a deep-dive with plenty of screenshots. I'm writing to consolidate
 my knowledge on this topic and share with you what I am learning so we can collectively 
@@ -117,11 +122,6 @@ Here's how I kick it off.
 in separate execution threads for parallelism and separate LLM sessions to optimize
 context. I am reminding it to follow instructions - that seems necessary based on past experience.
 And the entry point being a "Release Loop" is a key to starting it off in the right place.
-
-That's it. Copilot thinks it's too short, but it ends up working. Then the runbook. 
-Here's the link to that: [Operator Runbook](https://github.com/hoopdad/thought-connections/blob/main/docs/runbooks/OPERATOR_RUNBOOK.md){:target="_blank"}
-It's not very long, but too much to paste here. It gives a "Critical Operating Mode"
-and "Sub-agent workflow" that defer to the Loop YML file.
 
 ## What I Built
 
