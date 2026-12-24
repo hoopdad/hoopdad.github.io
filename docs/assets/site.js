@@ -69,7 +69,7 @@
         links.set(heading, link);
       });
       document.querySelector('.reading-toc').hidden = false;
-      if (matchMedia('(max-width: 1000px)').matches) document.querySelector('.reading-toc details').open = false;
+      if (matchMedia('(max-width: 62.5em)').matches) document.querySelector('.reading-toc details').open = false;
       const observer = new IntersectionObserver((entries) => {
         const current = entries.find((entry) => entry.isIntersecting);
         if (!current) return;

@@ -8,6 +8,10 @@ url: "https://hoopdad.github.io"
 lang: en
 timezone: America/New_York
 github_username: hoopdad
+author:
+  name: Mike Olivieri
+  url: https://hoopdad.github.io/about/
+  uri: https://hoopdad.github.io/about/
 social:
   name: Mike Olivieri
   links:
