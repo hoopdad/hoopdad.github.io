@@ -16,6 +16,7 @@ layout: default
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
       <span>{{ post_minutes }} min read</span>
       {% if page.modified_date %}<span>Updated {{ page.modified_date | date: "%b %-d, %Y" }}</span>{% endif %}
+      <a href="{{ page.url | replace: '.html', '.md' | relative_url }}" type="text/markdown">Markdown version</a>
     </div>
     {% include post-tools.html %}
     {% if page.series %}

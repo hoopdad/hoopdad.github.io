@@ -266,6 +266,20 @@ test('Markdown copies leave out comments and site-only markup', async ({ request
   }
 });
 
+test('agents can find every Markdown copy from any page', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'For AI agents' })).toHaveAttribute('href', '/llms.txt');
+  const index = await (await request.get('/llms.txt')).text();
+  expect(index).toMatch(/^# hoopdad dunks\n\n> /);
+  expect(index).toContain('please credit Mike Olivieri');
+  const listed = [...index.matchAll(/\]\(https:\/\/hoopdad\.github\.io(\/\S+\.md)\): \S/g)].map((match) => match[1]);
+  const posts = await (await request.get('/search.json')).json();
+  expect(listed.sort()).toEqual(posts.map((post) => post.url.replace(/\.html$/, '.md')).sort());
+  await page.goto('/ai/2025/08/06/rag-with-baml.html');
+  await expect(page.locator('.reading-meta').getByRole('link', { name: 'Markdown version' })).toHaveAttribute('href', /rag-with-baml\.md$/);
+  await noOverflow(page);
+});
+
 test('posts open with an In brief box that the Markdown copy repeats', async ({ page, request }) => {
   const post = '/ai/2025/08/06/rag-with-baml.html';
   await page.goto(post);

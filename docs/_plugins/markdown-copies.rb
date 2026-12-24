@@ -1,6 +1,7 @@
 # Publishes a clean Markdown copy of every post beside its HTML page
 # (/ai/2026/01/01/post.html -> /ai/2026/01/01/post.md) for agents and readers.
 require "json"
+require_relative "../_tools/agent_files"
 
 module MarkdownCopies
   # Fenced code is kept exactly as written.
@@ -50,10 +51,12 @@ module MarkdownCopies
       "date"        => post.date.strftime("%Y-%m-%d"),
       "url"         => url,
       "description" => post.data["description"],
+      "topic"       => post.data["topic"],
+      "unlisted"    => (true if post.data["hidden"]),
     }.compact
     text = <<~TEXT
       ---
-      #{fields.map { |key, value| "#{key}: #{value.to_s.to_json}" }.join("\n")}
+      #{fields.map { |key, value| "#{key}: #{(value == true ? value : value.to_s).to_json}" }.join("\n")}
       ---
 
       # #{title}
@@ -91,4 +94,9 @@ end
 
 Jekyll::Hooks.register :posts, :pre_render do |post, payload|
   MarkdownCopies.register(post, payload)
+end
+
+# Local previews get llms.txt here; publishing leaves it to the rebuild-agent-files job.
+Jekyll::Hooks.register :site, :post_write do |site|
+  AgentFiles.build(site.dest) unless Jekyll.env == "production"
 end
