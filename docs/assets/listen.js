@@ -83,15 +83,15 @@
     .replace(/(?: Multilingual)?(?: Online)? \(Natural\)/, '').replace(/ - English \((.+)\)$/, ' ($1)');
   const isUS = (voice) => voice.lang.replace('_', '-') === 'en-US';
   const isNatural = (voice) => /natural|premium|enhanced/i.test(voice.name);
-  const PREFERRED = /\b(Aria|Jenny|Andrew|Guy|Samantha)\b/;
-  const bestVoice = () => voices.find((voice) => voice.voiceURI === store.get('hoopdad-listen-voice'))
-    || voices.find((voice) => isUS(voice) && isNatural(voice) && PREFERRED.test(voice.name))
-    || voices.find((voice) => isUS(voice) && isNatural(voice))
-    || voices.find((voice) => isUS(voice) && voice.default)
-    || voices.find((voice) => isUS(voice) && PREFERRED.test(voice.name))
-    || voices.find(isUS)
-    || voices.find((voice) => voice.default)
-    || voices[0];
+  const PREFERRED = ['Ava', 'Andrew', 'Emma', 'Aria', 'Jenny', 'Guy', 'Google US English', 'Samantha'];
+  const preferred = (options) => PREFERRED.map((name) => options.find((voice) => new RegExp(`\\b${name}\\b`).test(voice.name))).find(Boolean);
+  const isSaved = (voice) => voice.voiceURI === store.get('hoopdad-listen-voice');
+  const bestVoice = () => {
+    const us = voices.filter(isUS);
+    const natural = us.filter(isNatural);
+    return voices.find(isSaved) || preferred(natural) || natural[0] || preferred(us)
+      || us.find((voice) => voice.default) || us[0] || voices.find((voice) => voice.default) || voices[0];
+  };
   const loadVoices = () => {
     const previous = voicePicker.value;
     const english = synth.getVoices().filter((voice) => /^en\b/i.test(voice.lang.replace('_', '-')));
@@ -99,9 +99,9 @@
     const steady = english.filter((voice) => !/multilingual/i.test(voice.name));
     voices = steady.length ? steady : english;
     voicePicker.replaceChildren(...voices.map((voice) => new Option(voiceLabel(voice), voice.voiceURI)));
-    // Better voices can arrive late: switch to them, but never partway through a post.
-    const keep = queue.length && voices.some((voice) => voice.voiceURI === previous);
-    voicePicker.value = keep ? previous : bestVoice()?.voiceURI || '';
+    // Keep a good voice for the whole post, but replace a robotic one if better voices arrive late.
+    const inUse = queue.length && voices.find((voice) => voice.voiceURI === previous);
+    voicePicker.value = inUse && (isNatural(inUse) || isSaved(inUse)) ? previous : bestVoice()?.voiceURI || '';
     voicePicker.closest('label').hidden = voices.length < 2;
   };
   loadVoices();
@@ -145,7 +145,9 @@
   const speak = () => {
     silence();
     if (position >= queue.length) return stop();
-    if (!voices.length && voiceWaits < 15) { // Browsers load voices in the background.
+    // Browsers load voices in the background, and Edge may list its natural ones last.
+    const ready = voices.some(isSaved) || (/Edg\//.test(navigator.userAgent) ? voices.some(isNatural) : voices.length);
+    if (!ready && voiceWaits < 15) {
       voiceWaits += 1;
       loadVoices();
       startTimer = setTimeout(speak, 100);

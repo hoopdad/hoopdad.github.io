@@ -282,11 +282,15 @@ test('posts open with an In brief box that the Markdown copy repeats', async ({ 
 test('Listen reads the post in order, keeps its place, and stays quiet for screen readers', async ({ page }) => {
   await page.addInitScript(() => {
     let voices = [];
-    setTimeout(() => { voices = available; }, 700); // Browsers load voices late.
+    const listeners = [];
+    const arrive = (list) => { voices = list; listeners.forEach((listener) => listener()); };
+    setTimeout(() => arrive(available.slice(1, 2)), 100); // A robotic voice can arrive first,
+    setTimeout(() => arrive(available), 2500); // and the natural ones much later.
     const available = [
       { name: 'Microsoft AvaMultilingual Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'ava' },
       { name: 'Test Voice', lang: 'en-US', voiceURI: 'test', default: true },
-      { name: 'Microsoft Nova Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'nova' },
+      { name: 'Microsoft Roger Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'roger' },
+      { name: 'Microsoft Ava Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'ava-us' },
       { name: 'Voix', lang: 'fr-FR', voiceURI: 'voix' },
     ];
     window.spoken = [];
@@ -294,7 +298,7 @@ test('Listen reads the post in order, keeps its place, and stays quiet for scree
     Object.defineProperty(window, 'speechSynthesis', {
       value: {
         getVoices: () => voices,
-        addEventListener: () => {},
+        addEventListener: (type, listener) => listeners.push(listener),
         cancel: () => { window.speaking = null; },
         speak: (utterance) => { window.speaking = utterance; window.spoken.push(utterance); utterance.onstart(); },
       },
@@ -314,13 +318,14 @@ test('Listen reads the post in order, keeps its place, and stays quiet for scree
   await expect(listen).toBeFocused();
   await expect(page.locator('.tools-status')).toBeEmpty();
   await expect.poll(now).toBeTruthy();
-  expect(await now()).toMatchObject({ text: expect.stringMatching(/^Retrieval Augmented Generation/), rate: 1, voice: 'nova' });
-  await expect(player.getByLabel('Voice').locator('option')).toHaveCount(2);
+  expect(await now()).toMatchObject({ text: expect.stringMatching(/^Retrieval Augmented Generation/), rate: 1 });
+  await expect(player.getByLabel('Voice').locator('option')).toHaveCount(3);
   await noOverflow(page);
 
   await player.getByRole('button', { name: 'Skip a paragraph' }).click();
   const place = (await now()).text;
   expect(place).toBe('In brief.');
+  expect((await now()).voice).toBe('ava-us');
   await player.getByLabel('Speed').selectOption('1.5');
   expect(await now()).toMatchObject({ text: place, rate: 1.5 });
   await player.getByRole('button', { name: 'Pause' }).click();
