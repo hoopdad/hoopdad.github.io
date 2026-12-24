@@ -40,6 +40,8 @@ the ignored `test-results` directory.
 - `tags` can connect a post to other topics. Topic hubs and search include
   matching topic tags.
 - `description` supplies a concise card and search summary.
+- `in_brief` is an optional list of plain-language points, usually three, shown in a
+  box above the article and repeated in its Markdown copy.
 - `series` and numeric `series_order` connect ordered chapters. Definitions and
   homepage entry points are in `docs\_data\series.yml` and `topics.yml`.
 - Each post also gets a Markdown copy at the same address ending in `.md`, built by

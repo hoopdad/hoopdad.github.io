@@ -4,6 +4,10 @@ title:  "A Simple Agentic Framework with BAML"
 topic: agents
 tags: [ai-engineering, baml]
 description: A practical introduction to agents, with a small BAML framework for DevOps reliability and cost.
+in_brief:
+  - "An agent can be a few small AI steps joined together, where each step has one clear job."
+  - "The example reads a GitHub Actions log and its workflow code, then combines both into recommendations."
+  - "BAML keeps prompts apart from the Python code and returns structured answers, so you can change and test each step on its own."
 ---
 
 This article gives practical, simplified definitions of AI Agents, Agentic Models, and an example of an application that might be useful for improving DevOps reliability and cost. If you're looking for example code, scroll down past the first few paragraphs.

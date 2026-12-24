@@ -3,6 +3,11 @@ layout: post
 title: "Token Efficiency - Part 2 - Design Patterns"
 series: token-efficiency
 series_order: 2
+description: "Design patterns that save tokens: smaller scope, specialist agents, written artifacts, and scripts where trust matters."
+in_brief:
+  - "The best way to save tokens is to show the AI less. Smaller, focused repositories give it less to sort through."
+  - "Use one agent to plan and specialist agents to do the work. Keep decisions in files that they can read."
+  - "Let AI write the first version, but let scripts and checks handle anything risky."
 ---
 
 ![Token Efficiency - Part 2 - Design Patterns](/assets/2026/token-efficiency/token-efficiency-design-patterns-32x9-v1.png)

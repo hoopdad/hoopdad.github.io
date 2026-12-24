@@ -3,6 +3,10 @@ layout: post
 title:  "Copilot Instructions to Adapt Tone of Writing"
 topic: agents
 description: Use explicit writing instructions to help Copilot sound more like you.
+in_brief:
+  - "A prompt shapes one answer. Custom instructions shape every answer, so that is where your writing style belongs."
+  - "I had Copilot describe my style from my past writing, saved it in the settings, and kept refining it."
+  - "The drafts got sharper, and I spent less time fixing tone and more time on ideas."
 ---
 
 Here's a post about adapting the writing styles that Copilot uses. I had it write the post at the end, and it is a lot closer to how I would write after I followed this process.

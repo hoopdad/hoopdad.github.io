@@ -1,3 +1,11 @@
+---
+description: "How to turn on multi-factor authentication for your Snowflake login with Duo Mobile, and why the extra layer matters."
+in_brief:
+  - "To set up multi-factor authentication (MFA), you need your phone, the Duo Mobile app, and a few clicks in your Snowflake profile. The steps are from June 2024."
+  - "Many cloud breaches start with a stolen password. A second check on your phone makes that password much less useful to a thief."
+  - "MFA is one layer. Limited permissions and well-protected access keys matter too."
+---
+
 # Enable MFA on Snowflake
 
 ## An increase in security with minimal effort

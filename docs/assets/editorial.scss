@@ -222,6 +222,10 @@ html {
 .series-banner span:first-child { margin-right: auto; color: var(--accent); font-weight: 500; }
 .reading-layout { display: grid; grid-template-columns: minmax(0, 740px) minmax(0, 230px); gap: 65px; }
 .reading-body { min-width: 0; }
+.in-brief { margin-bottom: 34px; padding: 22px 26px; background: var(--note); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; overflow-wrap: anywhere; }
+.in-brief h2 { margin: 0 0 10px; font-size: 1.125rem; }
+.in-brief ul { margin: 0; padding-left: 1.2em; font-size: 1.0625rem; line-height: 1.65; }
+.in-brief li + li { margin-top: 8px; }
 .reading-toc { align-self: start; position: sticky; top: 110px; border-left: 1px solid var(--line); padding-left: 23px; max-height: calc(100vh - 140px); overflow-y: auto; }
 .reading-toc summary { font-size: 0.75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); list-style: none; margin-bottom: 17px; }
 .reading-toc summary::-webkit-details-marker { display: none; }

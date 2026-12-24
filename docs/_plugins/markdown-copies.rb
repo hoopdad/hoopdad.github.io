@@ -51,7 +51,7 @@ module MarkdownCopies
       "url"         => url,
       "description" => post.data["description"],
     }.compact
-    <<~TEXT
+    text = <<~TEXT
       ---
       #{fields.map { |key, value| "#{key}: #{value.to_s.to_json}" }.join("\n")}
       ---
@@ -62,6 +62,10 @@ module MarkdownCopies
       If you use this, please credit #{author["name"]} and link to the original.
 
     TEXT
+    points = Array(post.data["in_brief"])
+    return text if points.empty?
+
+    text + "## In brief\n\n#{points.map { |point| "- #{point}\n" }.join}\n"
   end
 
   # Drops HTML comments and kramdown attributes, and makes site links absolute.

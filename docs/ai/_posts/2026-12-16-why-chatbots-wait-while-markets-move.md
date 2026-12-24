@@ -3,6 +3,10 @@ layout: post
 title: "Persistent, Proactive Agents - Part 1 - Why Chatbots Wait While Markets Move"
 topic: agents
 description: "How Outside-in Insights turns external signals into role-specific drafts, with human approval and bounded agents on Microsoft Foundry."
+in_brief:
+  - "Chatbots wait for you to ask. These agents watch trusted sources and prepare drafts, such as slides and emails, before you need them."
+  - "Nothing is sent on its own. Every draft waits for a person to approve, edit, or dismiss it."
+  - "Firm limits in code keep the agents calm: one task at a time, no web access while drafting, and checks before anything reaches you."
 ---
 
 This is part 1 of a three-part series on building persistent, proactive enterprise agents that still work well months after the demo. Across these three posts, we'll walk through [Outside-in Insights](https://github.com/hoopdad/outside-in-insights), an open-source reference repo built on Microsoft Foundry. Each post connects three stacked layers in one story so you can see how a business decision shapes the agent code and the Azure deployment.

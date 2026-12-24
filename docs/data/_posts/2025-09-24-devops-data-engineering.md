@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Data Engineering of DevOps Data - Jenkins"
+description: "How a small Jenkins plugin can catch pipeline events and pass build data to AI agents or other tools."
+in_brief:
+  - "Jenkins can run your own code when a job starts or finishes. That makes it a good source of data for AI agents."
+  - "The example plugin is one Java class that listens for pipeline events and writes what it finds to a log. You could send that data anywhere."
+  - "Match your versions carefully. A plugin built for a newer Jenkins than mine did not work, and Java had to stay at 17."
 ---
 
 The first step in any AI or data project is to identify the sources of data and triggers that cause change. This article is about one way to gather data from Jenkins so that it can trigger other activities such as running logs or code through AI agents.

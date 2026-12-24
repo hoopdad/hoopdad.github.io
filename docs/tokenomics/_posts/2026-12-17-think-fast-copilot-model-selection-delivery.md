@@ -3,6 +3,10 @@ layout: post
 title: "Four Model Dropdowns, Six Repositories - Steering Copilot Beyond the Prompt"
 topic: tokenomics
 description: "The prompts, specialist agents, skills and MCP tools behind Think Fast's model selectors, with the clarifications and failed attempts across a multi-session, multi-model build."
+in_brief:
+  - "Adding four dropdown menus with GitHub Copilot turned into work across six repositories, using specialist agents over several sessions."
+  - "A working menu is not a working feature. I had to confirm that the models I picked were the ones that actually ran."
+  - "Clear requests helped most. Separate what you see, what you think caused it, and what you want instead."
 ---
 
 This post is about how I took the Think Fast UI from a fixed-choice application to allowing comparisons of a mix of models. I'm sharing how I went through that as the journey can be as interesting as the destination. And you get to see where I lost my mind in frustration and identified what I call the Bureaucrat Agent anti-pattern.
@@ -23,7 +27,6 @@ Here's the November 19 request, combined with the answers to Copilot's clarifica
 
 **Consolidated prompt - feature and acceptance**
 
-<!-- prompt:P01 -->
 > /fleet Design the change, plan the critical path and parallel work, then build,
 > test and deploy through the existing scripts.
 >
@@ -83,7 +86,6 @@ My frustration also produced this, on November 11.
 
 **Prompt excerpt - an overcorrection in my wording**
 
-<!-- prompt:P02 -->
 > Your  assertion that any proof is needed is false. The only proof is a deployed application that meets my requirements. Proceed
 
 At this point, I was cursing "Bureaucrat Agents" and not just under my breath. But that was too broad. There were real packaging failures and a full VM disk among the problems. Saying that only the deployed outcome matters doesn't make the checks needed to reach it safely disappear.
@@ -100,7 +102,6 @@ The model-selection feature then encountered a release guard around a new genera
 
 **Prompt excerpt - November 19**
 
-<!-- prompt:P03 -->
 > if "a new generation directory" was required by the feature set I required, then that should not have blocked deployment
 
 Copilot's diagnosis reproduced a compatibility refusal before deployment: the new directory layout selected checks that didn't fit a legacy installed version. That called for a repair in the release logic. The directory's existence wasn't, by itself, evidence that the feature couldn't be deployed.
@@ -111,7 +112,6 @@ By November 20, deployment was still taking long enough that I changed the troub
 
 **Prompt excerpt - diagnose the whole delivery path**
 
-<!-- prompt:P04 -->
 > use diagnostics and systems thinking to get at the root cause of the very slow deployment.
 
 That didn't instantly fix it. Copilot's progress reports show further release repairs and a long sequential broker rollout. The useful shift was asking which dependency was actually holding up delivery, which work was being repeated, and which independent steps could proceed alongside the active owner.
@@ -130,7 +130,6 @@ At that point I pasted the failure message back with a very direct instruction.
 
 **Prompt excerpt - November 20, including the reported error wording**
 
-<!-- prompt:P05 -->
 > Run closure lacks verified lane evidence or actual physical-call closure. Reconcile; do not repost.
 
 The important part was preserving the attempted action. Another submission might create another run without explaining what happened to the first one. Copilot recovered that failed run and displayed it truthfully as an error. Recovery didn't turn it into a successful comparison.
@@ -139,7 +138,6 @@ Later, I ran another example and reported a different closure error. After Copil
 
 **Prompt excerpt - a later, bounded authorization**
 
-<!-- prompt:P06 -->
 > Do these, then I authorize up to 5 runs; re-post if you assess that a re-post will let you proceed more quickly or accurately. Approved. GO!
 
 That changed the earlier no-repost direction. It wasn't a permanent rule against further testing, and it wasn't permission to keep trying until the result looked attractive. There was a finite allowance tied to the work we were discussing.
@@ -160,16 +158,6 @@ By the evening of November 20, the browser records showed four editable model se
 
 That was useful acceptance. It didn't establish that the earlier nano-worker failure was repaired, since this successful example used GPT-4.1 workers. And the final live interaction with the expanded Event Evidence panel remained unchecked in that pass. The result was more specific than either "nothing works" or "everything is done."
 
-<!-- CODE BLOCKER: A private implementation excerpt still requires export
-approval. The authorized prompt examples demonstrate the steering, not the
-selector-to-client implementation. Preserve that distinction before calling
-this code-bearing case study review-ready. -->
-
-<!-- SCREENSHOT 3: Matching model-selection controls and retained execution.
-Status: blocked. No new comparison is authorized for this revision. Require
-the approved exact origin, verified application state and capture permission;
-do not substitute another workflow or fabricate a view. -->
-
 ## Choosing another model was another test
 
 After that, I requested live token-price lookup as a separate enhancement. I asked the current session to research the official sources and write the opening prompt for a new session. We carried the requirements and workflow references forward explicitly, rather than expecting the new conversation to remember the previous one.
@@ -182,7 +170,6 @@ For example, a model could be throttled while its price lookup was correct. I ev
 
 **Prompt excerpt - November 21**
 
-<!-- prompt:P07 -->
 > pick different models. 429 failure for a particular model doesn't mean the pricing feature failed
 
 Trying an authorized alternative made sense for investigating pricing and availability. It wouldn't establish that the originally failing model combination had been fixed. The question being tested determines whether changing models is helpful or avoids the problem.
@@ -191,7 +178,6 @@ On November 23 I reported another failing combination, this time involving Decis
 
 **Consolidated prompt - November 23 repair request**
 
-<!-- prompt:P08 -->
 ```text
 /fleet The Decision-1.1 orchestrator with GPT-5.6 Sol workers versus Decision-1
 with GPT-5.6 Sol workers is failing. Resolve the execution problem and

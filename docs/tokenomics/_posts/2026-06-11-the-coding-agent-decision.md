@@ -4,6 +4,11 @@ title: The Enterprise Decision Is Not Whether to Use AI Coding Agents
 topic: agents
 series: coding-agent-operating-model
 series_order: 1
+description: "AI coding agents are already here. The decision for leaders is how to run them: who uses them, what they touch, and who checks."
+in_brief:
+  - "AI coding agents are already in use. The real question for leaders is how to manage them."
+  - "Decide who uses them, what they can touch, how quality is checked, and where people must make the call."
+  - "These agents turn intent into technical work, so clear intent and good review matter more than before."
 ---
 
 ![Managing AI Coding Agents in the Enterprise](/assets/2026/coding-agents-enterprise/managing-ai-coding-agents-in-the-enterprise.png)

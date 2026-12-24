@@ -3,6 +3,10 @@ layout: post
 title:  "Maximizing AI in Insurance Workflows - Part 1 - Claims Preparation with Decision Models"
 topic: tokenomics
 description: "Compare GPT and Decision-1 routing for claims preparation, with Python code, measured inference costs and the limits of model judgments about answer quality."
+in_brief:
+  - "I tested whether a small decision model could replace GPT for one job: choosing which agent works next on an insurance claim."
+  - "Across 25 made-up claims, that cut model cost by 17.75% and time by 7.79%. The agents doing the work stayed the same."
+  - "The two AI judges often disagreed about answer quality, so the savings do not prove equal quality. A person still decides every claim."
 ---
 
 My latest experiment compares how an agentic workflow would handle intake of a claim at an insurance company, comparing the benefits of a new class of model versus the old. Across 25 synthetic claims scenario pairs, Microsoft Decision-1 routing used 17.75% less inference spending and 7.79% less elapsed time than GPT-5.6 Sol routing, measured from summed runs. This experiment looks at whether a smaller decision model can make claims preparation cheaper while the same GPT workers assemble an evidence and coverage pack for an adjuster. We'll work through the results, screenshots and Python wiring, including the quality judgments that make this a more interesting question than the cost figures alone suggest.

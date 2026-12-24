@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 4 - Can Decision-1 Judge AI Answers for Less?"
 topic: tokenomics
 description: "GPT and Decision-1 agreed on 80% of 450 saved answers. This experiment compares evaluation cost, timing and repeatability, with correctness still an open question."
+in_brief:
+  - "I had GPT and Decision-1 judge the same 450 saved answers. They agreed on 80% of them."
+  - "Where full cost records existed, Decision-1 cost 98.93% less. In a repeat test on the disputed answers, its votes were also more consistent."
+  - "Agreement does not mean an answer is correct. Keep a person checking a sample of accepted and rejected answers."
 ---
 
 Evals using GPT and Microsoft Decision-1 agreed on **360, or 80%**, of the same 450 saved answers. My experiment asked whether a decision model could evaluate results cheaper and faster while keeping the same quality of judgment. The cost comparison and a separate repeat study give us reasons to try Decision-1 for evals, although agreement alone leaves the question of correctness open. We'll walk through the setup, code and measured results to see where it could help a testing process.

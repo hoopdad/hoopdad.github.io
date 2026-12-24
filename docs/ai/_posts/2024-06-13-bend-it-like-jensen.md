@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "Bend it like Jensen"
+description: "Trying Bend, a language that runs the same code on a CPU or a GPU, with install steps and timings from my laptop."
+in_brief:
+  - "Bend lets you write a program once and run it on a CPU or an NVIDIA GPU."
+  - "It ran on my laptop all three ways I tried, but the timings were not what I had hoped for, even with newer NVIDIA tools."
+  - "It is still one to watch. My laptop may be the limit, and a devoted team is working on it."
 ---
 
 # Rise with the GPU

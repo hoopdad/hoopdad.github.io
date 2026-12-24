@@ -4,6 +4,11 @@ title: The Risk Surface
 topic: agents
 series: coding-agent-operating-model
 series_order: 5
+description: "Where coding agents go wrong in practice: ignored instructions, stale context, old platforms, and repeated failure."
+in_brief:
+  - "Coding agents sometimes ignore clear instructions. Back up your rules with code, tests, and tools, not just documents."
+  - "Long sessions and old platforms confuse them. Start fresh when needed, and be specific about versions."
+  - "If an agent fails twice at the same thing, stop and change the approach. It will not do that for you."
 ---
 
 ![Managing AI Coding Agents in the Enterprise](/assets/2026/coding-agents-enterprise/managing-ai-coding-agents-in-the-enterprise.png)

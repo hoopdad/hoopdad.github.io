@@ -3,6 +3,11 @@ layout: post
 title: "Token Efficiency - Part 3 - An Operational Playbook"
 series: token-efficiency
 series_order: 3
+description: "A practical playbook for spending fewer tokens: codify infrastructure, save scripts, and reuse what already works."
+in_brief:
+  - "Stop explaining the same thing to AI. Put your requirements in reusable modules and files, then point to them."
+  - "If a task will happen again, save it as a script. You pay for it once and reuse it many times."
+  - "When an agent drifts, a short reminder is often enough. If it keeps happening, fix the instructions or tools."
 ---
 
 ![Token Efficiency - Part 3 - An Operational Playbook](/assets/2026/token-efficiency/token-efficiency-operational-playbook-32x9-v1.png)

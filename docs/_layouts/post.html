@@ -25,6 +25,14 @@ layout: default
   </header>
   <div class="reading-layout">
     <div class="reading-body">
+      {% if page.in_brief.size > 0 %}
+        <section class="in-brief" aria-labelledby="in-brief-title">
+          <h2 id="in-brief-title">In brief</h2>
+          <ul>
+            {% for point in page.in_brief %}<li>{{ point | escape }}</li>{% endfor %}
+          </ul>
+        </section>
+      {% endif %}
       <div class="prose" id="article-content">{{ content }}</div>
       {% if page.series %}
         <nav class="chapter-navigation" aria-label="Series chapters">

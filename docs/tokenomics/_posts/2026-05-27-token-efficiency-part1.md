@@ -4,6 +4,10 @@ title: "Token Efficiency - Part 1 - An Architectural Constraint"
 series: token-efficiency
 series_order: 1
 description: Why token usage is an architectural constraint, not merely a budgeting nuisance.
+in_brief:
+  - "Tokens are the units of text that AI tools read, write, and bill for. How you use them is now a design decision, not just a budget line."
+  - "Keep requests small and well defined, and write down facts you will need again so the AI does not have to rediscover them."
+  - "When you need to trust the result, use scripts, templates, and access limits instead of clever prompts."
 ---
 
 This is the first post in a three-part series on token efficiency. It is aimed at engineering leaders and architects deciding whether token usage is a budgeting nuisance, an implementation detail, or something more structural.

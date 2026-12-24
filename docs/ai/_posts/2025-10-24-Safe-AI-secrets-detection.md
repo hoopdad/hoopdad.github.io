@@ -3,6 +3,11 @@ layout: post
 title:  "Safe AI - Part 3 - Guardrails.ai and Detection of Secrets and PII"
 series: safe-ai
 series_order: 3
+description: "Use Guardrails AI to catch secrets and personal information in a prompt before it reaches the model."
+in_brief:
+  - "Check prompts on your own machine before you send them, so passwords and personal details never reach the AI model."
+  - "In my two tests, the checks caught a made-up API token and a made-up email address."
+  - "Stopping a prompt early also saves the cost of sending it."
 ---
 
 This is the next post in a series of articles about AI Safety and ways to

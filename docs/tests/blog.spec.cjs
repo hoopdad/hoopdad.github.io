@@ -265,3 +265,16 @@ test('Markdown copies leave out comments and site-only markup', async ({ request
     expect(prose, post.url).not.toMatch(/<!--|\{:|\{% (post_url|raw)|\]\(\/|localhost/);
   }
 });
+
+test('posts open with an In brief box that the Markdown copy repeats', async ({ page, request }) => {
+  const post = '/ai/2025/08/06/rag-with-baml.html';
+  await page.goto(post);
+  const box = page.getByRole('region', { name: 'In brief' });
+  await expect(box.getByRole('listitem')).toHaveCount(3);
+  await expect(page.locator('.in-brief + #article-content')).toHaveCount(1);
+  await expect(page.locator('#article-toc')).not.toContainText('In brief');
+  const markdown = await (await request.get(post.replace('.html', '.md'))).text();
+  expect(markdown).toContain('## In brief');
+  for (const point of await box.getByRole('listitem').allTextContents()) expect(markdown).toContain(`- ${point}`);
+  await noOverflow(page);
+});

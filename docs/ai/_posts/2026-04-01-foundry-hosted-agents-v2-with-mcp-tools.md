@@ -4,6 +4,10 @@ title:  "Foundry Hosted Agents v2 with MCP Tools"
 topic: agents
 tags: [ai-engineering, mcp, azure]
 description: Connect hosted agents to MCP tools and turn emerging architecture patterns into a working implementation.
+in_brief:
+  - "I built an agent in Microsoft Foundry that turns a plain description of an algorithm into code, then uses a tool to run and measure it."
+  - "Keep the agent and its tools separate. You can then build, test, and replace each part on its own."
+  - "Write agent instructions as if you were delegating to a person: be clear, set limits, and say what the output should look like."
 ---
 
 Agents are becoming more mainstream and implementation patterns are starting

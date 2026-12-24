@@ -3,6 +3,10 @@ layout: post
 title: "Maximizing AI in Insurance Workflows - Part 9 - Following a Treaty Recovery Back to Its Evidence"
 topic: tokenomics
 description: "Trace a reinsurance treaty calculation through reconciled rows and supplied terms, inspect the Python evidence handoff, and compare 16 matched routing pairs."
+in_brief:
+  - "Before you calculate what a reinsurer might owe, remove duplicate losses and confirm which treaty terms apply."
+  - "Zero and unknown are different answers. The workflow keeps them apart and leaves the final amount to a person."
+  - "Using Decision-1 to choose the next step cut model cost by 14.81% and average time by 3.09% across 16 matched tests."
 ---
 
 Estimated inference cost falls **14.81%** with Decision-1 routing across 16 matched synthetic treaty reconciliation comparisons in the saved October results, while mean workflow elapsed time falls **3.09%**. In this walkthrough, we'll follow how agents prepare a recovery-review packet so you can trace reported losses through supplied treaty terms to a candidate amount. The Python evidence handoff, a live application run and saved-results figures help us inspect both the calculation and what changing the router actually buys.

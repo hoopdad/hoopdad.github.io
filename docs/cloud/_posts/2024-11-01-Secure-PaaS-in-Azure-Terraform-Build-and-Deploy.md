@@ -1,6 +1,11 @@
 ---
 layout: post
 title:  "A More Secure PaaS Environment in Azure - ASE Build and Deploy"
+description: "Build an Azure App Service Environment v3 with Terraform, from the subnet to a running Function App."
+in_brief:
+  - "This walkthrough builds an Azure App Service Environment (ASE) v3 in Terraform, then runs a Function App inside it."
+  - "One setting decides the type. Use zone_redundant or dedicated_host_count, but never both."
+  - "Keep the ASE in its own Terraform folder, because it can take two hours to build. Give it its own subnet as well."
 ---
 
 ## Objective
