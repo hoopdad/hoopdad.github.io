@@ -30,13 +30,36 @@ jobs:
         run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
+      - uses: actions/upload-artifact@v7
+        with:
+          name: built-site
+          path: docs/_site
+          if-no-files-found: error
+          retention-days: 1
+
+  # Writes llms.txt from the posts just built, and stops the publish if a post
+  # has no Markdown copy. Neither is stored in the repository.
+  rebuild-agent-files:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: built-site
+          path: docs/_site
+      - name: Rebuild agent files
+        run: |
+          ruby docs/_tools/agent_files.rb docs/_site | tee -a "$GITHUB_STEP_SUMMARY"
+          cat docs/_site/llms.txt
+        shell: bash
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/_site
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: rebuild-agent-files
     runs-on: ubuntu-latest
     permissions:
       pages: write

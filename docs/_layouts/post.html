@@ -4,6 +4,7 @@ layout: default
 {% assign post_topic = site.data.topics | where: "key", page.topic | first %}
 {% assign post_words = content | strip_html | number_of_words %}
 {% assign post_minutes = post_words | plus: 219 | divided_by: 220 | at_least: 1 %}
+<script defer src="{{ '/assets/listen.js' | relative_url }}"></script>
 <article class="reading-page">
   <header class="reading-header">
     <a class="back-link" href="{{ '/topics/' | append: post_topic.key | append: '/' | relative_url }}">&larr; {{ post_topic.title }}</a>
@@ -15,6 +16,7 @@ layout: default
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %-d, %Y" }}</time>
       <span>{{ post_minutes }} min read</span>
       {% if page.modified_date %}<span>Updated {{ page.modified_date | date: "%b %-d, %Y" }}</span>{% endif %}
+      <a href="{{ page.url | replace: '.html', '.md' | relative_url }}" type="text/markdown">Markdown version</a>
     </div>
     {% include post-tools.html %}
     {% if page.series %}

@@ -266,6 +266,20 @@ test('Markdown copies leave out comments and site-only markup', async ({ request
   }
 });
 
+test('agents can find every Markdown copy from any page', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'For AI agents' })).toHaveAttribute('href', '/llms.txt');
+  const index = await (await request.get('/llms.txt')).text();
+  expect(index).toMatch(/^# hoopdad dunks\n\n> /);
+  expect(index).toContain('please credit Mike Olivieri');
+  const listed = [...index.matchAll(/\]\(https:\/\/hoopdad\.github\.io(\/\S+\.md)\): \S/g)].map((match) => match[1]);
+  const posts = await (await request.get('/search.json')).json();
+  expect(listed.sort()).toEqual(posts.map((post) => post.url.replace(/\.html$/, '.md')).sort());
+  await page.goto('/ai/2025/08/06/rag-with-baml.html');
+  await expect(page.locator('.reading-meta').getByRole('link', { name: 'Markdown version' })).toHaveAttribute('href', /rag-with-baml\.md$/);
+  await noOverflow(page);
+});
+
 test('posts open with an In brief box that the Markdown copy repeats', async ({ page, request }) => {
   const post = '/ai/2025/08/06/rag-with-baml.html';
   await page.goto(post);
@@ -277,4 +291,81 @@ test('posts open with an In brief box that the Markdown copy repeats', async ({ 
   expect(markdown).toContain('## In brief');
   for (const point of await box.getByRole('listitem').allTextContents()) expect(markdown).toContain(`- ${point}`);
   await noOverflow(page);
+});
+
+test('Listen reads the post in order, keeps its place, and stays quiet for screen readers', async ({ page }) => {
+  await page.addInitScript(() => {
+    let voices = [];
+    const listeners = [];
+    const arrive = (list) => { voices = list; listeners.forEach((listener) => listener()); };
+    setTimeout(() => arrive(available.slice(1, 2)), 100); // A robotic voice can arrive first,
+    setTimeout(() => arrive(available), 2500); // and the natural ones much later.
+    const available = [
+      { name: 'Microsoft AvaMultilingual Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'ava' },
+      { name: 'Test Voice', lang: 'en-US', voiceURI: 'test', default: true },
+      { name: 'Microsoft Roger Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'roger' },
+      { name: 'Microsoft Ava Online (Natural) - English (United States)', lang: 'en-US', voiceURI: 'ava-us' },
+      { name: 'Voix', lang: 'fr-FR', voiceURI: 'voix' },
+    ];
+    window.spoken = [];
+    window.SpeechSynthesisUtterance = function Utterance(text) { this.text = text; };
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => voices,
+        addEventListener: (type, listener) => listeners.push(listener),
+        cancel: () => { window.speaking = null; },
+        speak: (utterance) => { window.speaking = utterance; window.spoken.push(utterance); utterance.onstart(); },
+      },
+    });
+  });
+  const now = () => page.evaluate(() => window.speaking && { text: window.speaking.text, rate: window.speaking.rate, voice: window.speaking.voice?.voiceURI });
+  await page.goto('/ai/2025/08/06/rag-with-baml.html');
+  const listen = page.locator('#listen-toggle');
+  const player = page.getByRole('group', { name: 'Audio controls' });
+  await expect(player).toBeHidden();
+  expect(await now()).toBeFalsy();
+  await expect(listen).toHaveAccessibleDescription(/screen reader/);
+
+  await listen.click();
+  await expect(player).toBeVisible();
+  await expect(listen).toHaveText('Pause');
+  await expect(listen).toBeFocused();
+  await expect(page.locator('.tools-status')).toBeEmpty();
+  await expect.poll(now).toBeTruthy();
+  expect(await now()).toMatchObject({ text: expect.stringMatching(/^Retrieval Augmented Generation/), rate: 1 });
+  await expect(player.getByLabel('Voice').locator('option')).toHaveCount(3);
+  await noOverflow(page);
+
+  await player.getByRole('button', { name: 'Skip a paragraph' }).click();
+  const place = (await now()).text;
+  expect(place).toBe('In brief.');
+  expect((await now()).voice).toBe('ava-us');
+  await player.getByLabel('Speed').selectOption('1.5');
+  expect(await now()).toMatchObject({ text: place, rate: 1.5 });
+  await player.getByRole('button', { name: 'Pause' }).click();
+  expect(await now()).toBeNull();
+  await player.getByRole('button', { name: 'Resume' }).click();
+  expect((await now()).text).toBe(place);
+
+  await page.evaluate(() => { while (window.speaking) window.speaking.onend(); });
+  await expect(player).toBeHidden();
+  await expect(listen).toHaveText('Listen');
+  const spoken = await page.evaluate(() => window.spoken.map((utterance) => utterance.text));
+  const all = spoken.join(' ');
+  expect(all).toContain('There is a code example here on the page.');
+  expect(all).toContain('ensure table is called internally'); // Short code terms stay in their sentences.
+  expect(all).not.toMatch(/Copy code|https?:|Use with AI|Was this helpful/);
+  expect(Math.max(...spoken.map((text) => text.length))).toBeLessThanOrEqual(221);
+
+  await listen.click();
+  await player.getByRole('button', { name: 'Stop' }).click();
+  await expect(listen).toBeFocused();
+  expect(await now()).toBeNull();
+});
+
+test('tables and code examples are named after their section', async ({ page }) => {
+  await page.goto('/tokenomics/2026/07/31/energy-comparison.html');
+  await expect(page.getByRole('region', { name: 'Table: Results' })).toHaveCount(1);
+  await page.goto('/ai/2025/08/06/rag-with-baml.html');
+  await expect(page.getByRole('group', { name: /^Code example: ./ }).first()).toBeVisible();
 });

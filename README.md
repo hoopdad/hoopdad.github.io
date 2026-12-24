@@ -46,6 +46,10 @@ the ignored `test-results` directory.
   homepage entry points are in `docs\_data\series.yml` and `topics.yml`.
 - Each post also gets a Markdown copy at the same address ending in `.md`, built by
   `docs\_plugins\markdown-copies.rb`. HTML comments are left out of the copy.
+- `/llms.txt` lists every Markdown copy by topic for agents. The `rebuild-agent-files` job
+  writes it with `docs\_tools\agent_files.rb` on every publish, so it is never committed.
+- `docs\assets\listen.js` adds a Listen button that reads the post with the browser's
+  own voices. It announces code blocks and tables rather than reading them out.
 - `hidden: true` omits a post from discovery pages and the search index.
 
 `docs\assets\editorial.scss` imports Chirpy's Sass foundation. The custom
