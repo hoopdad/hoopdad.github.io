@@ -1,0 +1,28 @@
+{%- assign tools_url = site.public_url | append: page.url -%}
+{%- assign tools_md = page.url | replace: ".html", ".md" -%}
+{%- capture tools_prompt -%}Read {{ tools_url }} (Markdown copy: {{ site.public_url }}{{ tools_md }}). Give me a short summary, then help me apply it to my own work. When you reference it, credit {{ site.author.name }} and link to the post.{%- endcapture -%}
+{%- capture tools_citation -%}{{ site.author.name }}. "{{ page.title }}." {{ site.title }}, {{ page.date | date: "%B %-d, %Y" }}. {{ tools_url }}{%- endcapture -%}
+<div class="post-tools">
+  <details name="post-tools">
+    <summary>Use with AI <span aria-hidden="true">&darr;</span></summary>
+    <div class="tools-panel">
+      <button type="button" data-copy-url="{{ tools_md | relative_url }}" hidden>Copy as Markdown</button>
+      <a href="{{ tools_md | relative_url }}" type="text/markdown">View as Markdown</a>
+      <a href="https://github.com/copilot?prompt={{ tools_prompt | url_encode }}" target="_blank" rel="noopener">Open in GitHub Copilot</a>
+      <a href="https://chatgpt.com/?q={{ tools_prompt | url_encode }}" target="_blank" rel="noopener">Open in ChatGPT</a>
+      <button type="button" data-copy="tools-prompt" data-then-open="https://claude.ai/new" hidden>Copy prompt and open Claude</button>
+      <div class="tools-text"><p class="tools-label">Prompt these links use</p><p id="tools-prompt">{{ tools_prompt | escape }}</p></div>
+      <p class="tools-label">AI links open in a new tab.</p>
+    </div>
+  </details>
+  <details name="post-tools">
+    <summary>Cite this post <span aria-hidden="true">&darr;</span></summary>
+    <div class="tools-panel">
+      <div class="tools-text"><p class="tools-label">Citation</p><p id="tools-citation">{{ tools_citation | escape }}</p></div>
+      <button type="button" data-copy="tools-citation" hidden>Copy citation</button>
+      <div class="tools-text"><p class="tools-label">Markdown link</p><p id="tools-link">[{{ page.title | escape }}]({{ tools_url }}) by {{ site.author.name }}</p></div>
+      <button type="button" data-copy="tools-link" hidden>Copy Markdown link</button>
+    </div>
+  </details>
+  <p class="tools-status" role="status"></p>
+</div>

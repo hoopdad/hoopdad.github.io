@@ -42,6 +42,8 @@ the ignored `test-results` directory.
 - `description` supplies a concise card and search summary.
 - `series` and numeric `series_order` connect ordered chapters. Definitions and
   homepage entry points are in `docs\_data\series.yml` and `topics.yml`.
+- Each post also gets a Markdown copy at the same address ending in `.md`, built by
+  `docs\_plugins\markdown-copies.rb`. HTML comments are left out of the copy.
 - `hidden: true` omits a post from discovery pages and the search index.
 
 `docs\assets\editorial.scss` imports Chirpy's Sass foundation. The custom

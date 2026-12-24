@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% seo %}
     {% feed_meta %}
+    {% if page.layout == "post" %}<link rel="alternate" type="text/markdown" title="Markdown copy" href="{{ page.url | replace: '.html', '.md' | absolute_url }}">{% endif %}
     <meta name="theme-color" content="#f7f7f2">
     <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ '/assets/editorial.css' | relative_url }}">

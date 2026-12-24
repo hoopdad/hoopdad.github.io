@@ -5,6 +5,8 @@ description: >-
   token economics. Built on a foundation of cloud architecture and data engineering.
 baseurl: ""
 url: "https://hoopdad.github.io"
+# Used in citations and Markdown copies; `jekyll serve` replaces `url` with localhost.
+public_url: "https://hoopdad.github.io"
 lang: en
 timezone: America/New_York
 github_username: hoopdad
