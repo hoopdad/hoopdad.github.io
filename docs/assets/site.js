@@ -80,7 +80,7 @@
       }
       return text.then((value) => navigator.clipboard.writeText(value));
     };
-    if (navigator.clipboard) tools.querySelectorAll('button').forEach((button) => {
+    if (navigator.clipboard) tools.querySelectorAll('.tools-panel button').forEach((button) => {
       button.hidden = false;
       button.addEventListener('click', async () => {
         try {
@@ -120,18 +120,25 @@
       }, { rootMargin: '-100px 0px -55% 0px' });
       headings.forEach((heading) => observer.observe(heading));
     }
+    // Screen readers list tables and code by name, so name each after its section.
+    const labelled = [...article.querySelectorAll('h1, h2, h3, h4, table, pre')];
+    const sectionLabel = (element, kind) => {
+      const heading = labelled.slice(0, labelled.indexOf(element)).reverse().find((item) => /^H/.test(item.tagName));
+      return heading ? `${kind}: ${heading.textContent.trim()}` : kind;
+    };
     article.querySelectorAll('table').forEach((table) => {
       const wrapper = document.createElement('div');
       wrapper.className = 'table-scroll';
       wrapper.tabIndex = 0;
       wrapper.setAttribute('role', 'region');
-      wrapper.setAttribute('aria-label', 'Scrollable article table');
+      wrapper.setAttribute('aria-label', sectionLabel(table, 'Table'));
       table.before(wrapper);
       wrapper.append(table);
     });
     article.querySelectorAll('pre').forEach((pre) => {
       pre.tabIndex = 0;
-      pre.setAttribute('aria-label', 'Code example');
+      pre.setAttribute('role', 'group');
+      pre.setAttribute('aria-label', sectionLabel(pre, 'Code example'));
       if (!navigator.clipboard) return;
       const wrapper = document.createElement('div');
       wrapper.className = 'code-container';
@@ -206,7 +213,7 @@
     const read = document.createElement('a');
     read.href = post.url;
     read.textContent = 'Read essay \u2192';
-    read.setAttribute('aria-label', `Read ${post.title}`);
+    read.setAttribute('aria-label', `Read essay: ${post.title}`);
     footer.append(date, read);
     card.append(metadata, title, description, footer);
     return card;

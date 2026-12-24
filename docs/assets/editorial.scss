@@ -208,9 +208,20 @@ html {
 .reading-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.8125rem; color: var(--muted); margin-top: 23px; }
 .reading-meta a { color: var(--ink); }
 .post-tools { position: relative; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.post-tools summary { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 0.8125rem; font-weight: 500; list-style: none; }
+.post-tools summary, .listen-button { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 0.8125rem; font-weight: 500; list-style: none; }
 .post-tools summary::-webkit-details-marker { display: none; }
-.post-tools summary:hover, .post-tools details[open] summary { background: var(--accent-soft); color: var(--accent); }
+.post-tools .listen-button { background: transparent; color: var(--ink); font-size: 0.8125rem; font-weight: 500; }
+.post-tools .listen-button:hover, .post-tools summary:hover, .post-tools details[open] summary { background: var(--accent-soft); color: var(--accent); }
+.listen-player { position: fixed; z-index: 20; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 35px #00000026; }
+.listen-player button, .listen-player select { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 0.8125rem; }
+.listen-player button:hover { background: var(--accent-soft); color: var(--accent); }
+.listen-player [data-listen="toggle"] { min-width: 5.5rem; background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.listen-player label { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--muted); font-size: 0.8125rem; }
+.listen-player select { min-width: 0; max-width: 13rem; padding: 6px 8px; }
+.listen-player[hidden], .listen-player label[hidden], .listen-button[hidden] { display: none; }
+.has-listen-player { scroll-padding-bottom: 150px; padding-bottom: 150px; }
+.is-being-read { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); border-radius: 2px; }
+.in-brief .is-being-read { background: var(--surface); box-shadow: 0 0 0 4px var(--surface); }
 .tools-panel { position: absolute; z-index: 10; left: 0; top: calc(100% + 8px); width: min(24rem, 100%); padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 35px #00000012; }
 .tools-panel a, .tools-panel button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); font-size: 0.875rem; text-align: left; }
 .tools-panel a:hover, .tools-panel button:hover { background: var(--accent-soft); color: var(--accent); }
@@ -360,7 +371,10 @@ html {
   .reading-header h1 { font-size: 2.125rem; }
   .reading-description { font-size: 0.9375rem; }
   .reading-meta { gap: 8px 16px; }
-  .post-tools summary, .tools-panel a, .tools-panel button { min-height: 44px; }
+  .post-tools summary, .listen-button, .listen-player button, .listen-player select, .tools-panel a, .tools-panel button { min-height: 44px; }
+  .listen-player { bottom: 8px; max-width: calc(100vw - 16px); width: calc(100vw - 16px); }
+  .listen-player button { padding: 6px 10px; }
+  .listen-player select { max-width: 8.5rem; }
   .reading-layout { gap: 28px; }
   .prose { font-size: 1rem; }
   .prose h2 { font-size: 1.5625rem; }
@@ -372,6 +386,16 @@ html {
 
 @media (max-width: 22.5em) {
   .brand-name { display: none; }
+}
+
+// A short window, or very large text, has no room for a floating player.
+@media (max-height: 30em) {
+  .listen-player { position: static; transform: none; width: auto; max-width: 100%; }
+  .has-listen-player { padding-bottom: 0; scroll-padding-bottom: 0; }
+}
+
+@media print {
+  .post-tools { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

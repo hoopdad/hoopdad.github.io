@@ -3,6 +3,16 @@
 {%- capture tools_prompt -%}Read {{ tools_url }} (Markdown copy: {{ site.public_url }}{{ tools_md }}). Give me a short summary, then help me apply it to my own work. When you reference it, credit {{ site.author.name }} and link to the post.{%- endcapture -%}
 {%- capture tools_citation -%}{{ site.author.name }}. "{{ page.title }}." {{ site.title }}, {{ page.date | date: "%B %-d, %Y" }}. {{ tools_url }}{%- endcapture -%}
 <div class="post-tools">
+  <button type="button" id="listen-toggle" class="listen-button" data-author="{{ site.author.name | escape }}" aria-describedby="listen-hint" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Listen</span></button>
+  <div class="listen-player" role="group" aria-label="Audio controls" hidden>
+    <button type="button" data-listen="toggle">Pause</button>
+    <button type="button" data-listen="back" aria-label="Back a paragraph">Back</button>
+    <button type="button" data-listen="skip" aria-label="Skip a paragraph">Skip</button>
+    <button type="button" data-listen="stop">Stop</button>
+    <label>Speed <select id="listen-speed"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2x</option></select></label>
+    <label hidden>Voice <select id="listen-voice"></select></label>
+  </div>
+  <span id="listen-hint" hidden>Reads this post aloud with your browser's voice. You don't need it if you use a screen reader.</span>
   <details name="post-tools">
     <summary>Use with AI <span aria-hidden="true">&darr;</span></summary>
     <div class="tools-panel">
