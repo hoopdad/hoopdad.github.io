@@ -111,9 +111,9 @@ In [Part 3 - The Architecture of Calm Enterprise Agents](/ai/2027/01/04/architec
 
 ## References
 
-* [Technical Pattern: Bounded Autonomy (`docs/PATTERN_BOUNDED_AUTONOMY.md`)](https://github.com/hoopdad/outside-in-insights/blob/72dc389ee2842e9c9da58ca5ada23e525cf8c322/docs/PATTERN_BOUNDED_AUTONOMY.md)
+* [Technical Pattern: Bounded Autonomy (`docs/PATTERN_BOUNDED_AUTONOMY.md`)](https://github.com/hoopdad/outside-in-insights/blob/main/docs/PATTERN_BOUNDED_AUTONOMY.md)
 * [Deterministic Action Validator (`agents/src/outside_in_agents/helpers/action_validator.py`)](/assets/2026/ai/deterministic-code-in-front-of-an-llm-judge/sources/agents/src/outside_in_agents/helpers/action_validator.py)
 * [Deterministic Citation Validator (`agents/src/outside_in_agents/helpers/citation_validator.py`)](/assets/2026/ai/deterministic-code-in-front-of-an-llm-judge/sources/agents/src/outside_in_agents/helpers/citation_validator.py)
 * [Eval-Trend Self-Adaptation Loop (`agents/src/outside_in_agents/helpers/eval_trends.py`)](/assets/2026/ai/deterministic-code-in-front-of-an-llm-judge/sources/agents/src/outside_in_agents/helpers/eval_trends.py)
-* [ADR-002: Web IQ Discovery & Compliance Boundary (`docs/ARCHITECTURE.md`)](https://github.com/hoopdad/outside-in-insights/blob/72dc389ee2842e9c9da58ca5ada23e525cf8c322/docs/ARCHITECTURE.md#3-adr-002-web-iq-discovery-via-microsoft-foundry-responses-api-web_search)
+* [ADR-002: Web IQ Discovery & Compliance Boundary (`docs/ARCHITECTURE.md`)](https://github.com/hoopdad/outside-in-insights/blob/main/docs/ARCHITECTURE.md#3-adr-002-web-iq-discovery-via-microsoft-foundry-responses-api-web_search)
 
