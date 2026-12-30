@@ -104,8 +104,8 @@ In [Part 2 - Why We Put Boring Python Code in Front of an LLM Judge](/ai/2026/12
 ## References
 
 * [Outside-in Insights Repository (`hoopdad/outside-in-insights`)](https://github.com/hoopdad/outside-in-insights)
-* [Outside-in Insights Pattern Guide (`docs/PATTERNS.md`)](https://github.com/hoopdad/outside-in-insights/blob/72dc389ee2842e9c9da58ca5ada23e525cf8c322/docs/PATTERNS.md)
-* [Business Pattern: Outside-in Insights (`docs/PATTERN_OUTSIDE_IN_INSIGHTS.md`)](https://github.com/hoopdad/outside-in-insights/blob/72dc389ee2842e9c9da58ca5ada23e525cf8c322/docs/PATTERN_OUTSIDE_IN_INSIGHTS.md)
-* [Persona-Driven Action Agent Design Spec (`docs/DESIGN_PERSONA_ACTION_AGENT.md`)](https://github.com/hoopdad/outside-in-insights/blob/72dc389ee2842e9c9da58ca5ada23e525cf8c322/docs/DESIGN_PERSONA_ACTION_AGENT.md)
-* [Architecture & Networking Design (`docs/ARCHITECTURE.md`)](https://github.com/hoopdad/outside-in-insights/blob/72dc389ee2842e9c9da58ca5ada23e525cf8c322/docs/ARCHITECTURE.md)
+* [Outside-in Insights Pattern Guide (`docs/PATTERNS.md`)](https://github.com/hoopdad/outside-in-insights/blob/main/docs/PATTERNS.md)
+* [Business Pattern: Outside-in Insights (`docs/PATTERN_OUTSIDE_IN_INSIGHTS.md`)](https://github.com/hoopdad/outside-in-insights/blob/main/docs/PATTERN_OUTSIDE_IN_INSIGHTS.md)
+* [Persona-Driven Action Agent Design Spec (`docs/DESIGN_PERSONA_ACTION_AGENT.md`)](https://github.com/hoopdad/outside-in-insights/blob/main/docs/DESIGN_PERSONA_ACTION_AGENT.md)
+* [Architecture & Networking Design (`docs/ARCHITECTURE.md`)](https://github.com/hoopdad/outside-in-insights/blob/main/docs/ARCHITECTURE.md)
 
